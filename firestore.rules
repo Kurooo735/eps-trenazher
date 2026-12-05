@@ -1,73 +1,78 @@
 rules_version = '2';
-// Правила безопасности Firestore для EPS-Тренажёра.
-// Вставьте этот текст в Firebase Console → Firestore Database → Rules → Publish.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
-    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
-    function isAdmin() {
-      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function isMe(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     function hasPlan() {
       return signedIn()
         && exists(/databases/$(database)/documents/plans/$(request.auth.uid))
         && get(/databases/$(database)/documents/plans/$(request.auth.uid)).data.until > request.time;
     }
 
-    // Список администраторов создаётся вручную в консоли. Из приложения его менять нельзя.
-    match /admins/{uid} {
-      allow read: if isMe(uid);
+    function validOrder(userId) {
+      return request.resource.data.status == 'pending'
+        && request.resource.data.uid == userId
+        && ((request.resource.data.plan == 'month' && request.resource.data.price == 99000)
+          || (request.resource.data.plan == 'exam' && request.resource.data.price == 249000));
+    }
+
+    match /admins/{userId} {
+      allow read: if isMe(userId);
       allow write: if false;
     }
 
-    // Контент: темы видны всем, вопросы и слова — бесплатные всем вошедшим, остальные — только с тарифом.
-    match /topics/{id} {
+    match /topics/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
-    match /questions/{id} {
+
+    match /questions/{docId} {
       allow read: if signedIn() && (resource.data.free == true || hasPlan() || isAdmin());
       allow write: if isAdmin();
     }
-    match /words/{id} {
+
+    match /words/{docId} {
       allow read: if signedIn() && (resource.data.free == true || hasPlan() || isAdmin());
       allow write: if isAdmin();
     }
 
-    // Профиль: только сам пользователь (и админ на чтение).
-    match /users/{uid} {
-      allow read: if isMe(uid) || isAdmin();
-      allow write: if isMe(uid);
+    match /users/{userId} {
+      allow read: if isMe(userId) || isAdmin();
+      allow write: if isMe(userId);
     }
 
-    // Тариф включает только админ. Пользователь видит свой тариф, но не может его изменить.
-    match /plans/{uid} {
-      allow read: if isMe(uid) || isAdmin();
+    match /plans/{userId} {
+      allow read: if isMe(userId) || isAdmin();
       allow write: if isAdmin();
     }
 
-    // Заявка на тариф: пользователь создаёт только СВОЮ заявку, только со статусом pending и правильной ценой.
-    match /orders/{uid} {
-      allow read: if isMe(uid) || isAdmin();
-      allow create, update: if isMe(uid)
-        && request.resource.data.status == 'pending'
-        && request.resource.data.uid == uid
-        && ((request.resource.data.plan == 'month' && request.resource.data.price == 99000)
-         || (request.resource.data.plan == 'exam' && request.resource.data.price == 249000));
-      allow update: if isAdmin();
+    match /orders/{userId} {
+      allow read: if isMe(userId) || isAdmin();
+      allow create: if isMe(userId) && validOrder(userId);
+      allow update: if (isMe(userId) && validOrder(userId)) || isAdmin();
     }
 
-    // Результаты тестов: создавать только свои, менять и удалять нельзя.
-    match /attempts/{id} {
+    match /attempts/{docId} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if false;
     }
 
-    // Прогресс по словам — личный.
-    match /wordProgress/{uid} {
-      allow read, write: if isMe(uid);
+    match /wordProgress/{userId} {
+      allow read, write: if isMe(userId);
     }
   }
 }

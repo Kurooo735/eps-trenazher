@@ -1,7 +1,7 @@
 // Слой данных EPS-Тренажёра.
 // Если в firebase-config.js заполнены настройки — работаем с Firebase (Auth + Firestore).
 // Если нет — включается ДЕМО-РЕЖИМ: всё хранится только в этом браузере (localStorage).
-import { firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig, appCheckSiteKey, aiModel } from "./firebase-config.js";
 
 export const PRICES = { month: 99000, exam: 249000 }; // единственное место с ценами (совпадает с Excel)
 export const PLAN_DAYS = { month: 30, exam: 90 };
@@ -21,11 +21,17 @@ export async function createApi() {
 
 // ---------------------------------------------------------------- Firebase
 async function firebaseApi() {
-  const V = "10.12.2";
+  const V = "12.19.0";
   const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
   const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const app = initializeApp(firebaseConfig);
+  // App Check (reCAPTCHA Enterprise) — обязателен для Firebase AI Logic. На localhost включаем отладочный токен.
+  if (appCheckSiteKey && !String(appCheckSiteKey).startsWith("ВСТАВЬТЕ")) {
+    if (["localhost", "127.0.0.1"].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    const AC = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
+    AC.initializeAppCheck(app, { provider: new AC.ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+  }
   const auth = A.getAuth(app);
   const db = F.getFirestore(app);
   const uid = () => auth.currentUser?.uid;
@@ -79,12 +85,39 @@ async function firebaseApi() {
     },
     async addQuestion(q) { await F.setDoc(F.doc(db, "questions", q.id), q); },
     async addWord(w) { await F.setDoc(F.doc(db, "words", w.id), w); },
+    // ---- ИИ-ассистент: Firebase AI Logic (Gemini Developer API). Ключ модели хранится в Firebase, не в коде.
+    async createChat(systemInstruction) {
+      const AI = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+      const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
+      const model = AI.getGenerativeModel(ai, { model: aiModel, systemInstruction, generationConfig: { maxOutputTokens: 500, temperature: 0.4 } });
+      const chat = model.startChat();
+      return {
+        demo: false,
+        async *send(text) {
+          const r = await chat.sendMessageStream(text);
+          for await (const chunk of r.stream) yield chunk.text();
+        },
+      };
+    },
     async importSeed(seed) {
       const b = F.writeBatch(db);
       for (const [col, list] of Object.entries(seed)) for (const { id, ...rest } of list) b.set(F.doc(db, col, id), rest);
       await b.commit();
     },
   };
+}
+
+// ---------------------------------------------------------------- Демо-справочник для чата (без ИИ)
+function demoAnswer(text) {
+  const q = text.toLowerCase();
+  const f = (n) => Number(n).toLocaleString("ru-RU");
+  const uz = /[ʻ‘']|narx|qancha|tarif|imtihon|salom/.test(q);
+  if (/скидк|промокод|акци|chegirma|arzon/.test(q)) return uz ? "Hozir faqat katalogdagi narxlar amal qiladi, chegirmalar yo‘q. Bepul tarifdan boshlashingiz yoki foydaliroq «Imtihongacha» paketini tanlashingiz mumkin." : "Сейчас действуют только цены из каталога, скидок нет. Можно начать с бесплатного тарифа или взять более выгодный пакет «До экзамена».";
+  if (/сда[мю]|гарант|точно|kafolat|o‘taman/.test(q)) return uz ? "Natijani hech kim kafolatlay olmaydi. Trenajyor imtihon formatida tayyorlanishga yordam beradi." : "Гарантировать результат не может никто. Тренажёр помогает подготовиться в формате экзамена и с планом на каждый день.";
+  if (/ответ.*экзамен|javob/.test(q)) return uz ? "Bunga yordam bera olmayman: qoidabuzarlik uchun natija bekor qilinadi va 4 yilga taqiqlanadi." : "С этим помочь не могу: за нарушения результаты аннулируют и запрещают сдавать экзамен 4 года.";
+  if (/цен|стои|сколько|тариф|narx|qancha|tarif/.test(q)) return uz ? `Bepul — 0 so‘m, «Oy» — ${f(PRICES.month)} so‘m (30 kun), «Imtihongacha» — ${f(PRICES.exam)} so‘m (90 kun).` : `Бесплатный — 0 сум, «Месяц» — ${f(PRICES.month)} сум за 30 дней, «До экзамена» — ${f(PRICES.exam)} сум за 90 дней.`;
+  if (/регистрац|дат|ro‘yxat|sana/.test(q)) return uz ? "Rasmiy sanalarni Migratsiya agentligi (gov.uz) e’lon qiladi. 2026-yilda ro‘yxatdan o‘tish 9–12 martda bo‘lgan." : "Официальные даты публикует Агентство по миграции на gov.uz. В 2026 году регистрация прошла 9–12 марта.";
+  return uz ? "Demo rejimda men faqat narxlar va asosiy savollarga javob beraman. To‘liq yordamchi Firebase AI Logic ulanganda ishlaydi." : "В демо-режиме я отвечаю только про цены и основные вопросы. Полноценный ИИ-ассистент заработает после подключения Firebase AI Logic.";
 }
 
 // ---------------------------------------------------------------- Демо (localStorage)
@@ -145,5 +178,7 @@ async function demoApi() {
     async addWord(w) { S.content.words = S.content.words.filter((x) => x.id !== w.id).concat(w); save(); },
     async importSeed(seed) { S.content = JSON.parse(JSON.stringify(seed)); save(); },
     async resetDemo() { localStorage.removeItem(KEY); location.reload(); },
+    // В демо-режиме ИИ не подключён: отвечает простой справочник по ключевым словам (на экране помечено).
+    async createChat() { return { demo: true, async *send(text) { await tick(); yield demoAnswer(text); } }; },
   };
 }

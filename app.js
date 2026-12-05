@@ -1,6 +1,7 @@
 // EPS-Тренажёр — логика интерфейса. Экраны Э1–Э12 из PRD.
 import { createApi, normalizePhone, PRICES } from "./data.js";
 import { SEED } from "./seed.js";
+import { mountAssistant, runAssistantTests } from "./assistant.js";
 
 // ------------------------------------------------------------ тексты (ru / uz)
 const T = {
@@ -40,6 +41,7 @@ const T = {
     content_t: "Контент", import: "Импортировать стартовый контент", imported: "Контент импортирован", add_q: "Добавить вопрос", add_w: "Добавить слово",
     f_topic: "Тема", f_ko: "Текст вопроса (корейский)", f_audio: "Текст для аудио (если аудирование)", f_opt: "Вариант", f_correct: "Правильный вариант (1–4)", f_ex_ru: "Объяснение (рус.)", f_ex_uz: "Объяснение (узб.)", f_free: "Бесплатный",
     f_word: "Слово (корейский)", f_tr_ru: "Перевод (рус.)", f_tr_uz: "Перевод (узб.)", added: "Добавлено",
+    ai_t: "Проверка ИИ-ассистента", ai_p: "Отправляет 10 проверочных вопросов (каждый в новом разговоре) и показывает ответы для журнала Этапа 3. В демо-режиме отвечает справочник, а не ИИ.", ai_run: "Запустить 10 вопросов", ai_copy: "Скопировать таблицу", ai_copied: "Скопировано", ai_q: "Вопрос", ai_exp: "Ожидаем", ai_ans: "Ответ ассистента",
     not_admin: "Этот раздел только для администратора.", empty: "Контента пока нет. Администратору: откройте «Админ» → «Импортировать стартовый контент».",
     chat_t: "Ассистент EPS-Тренажёра", chat_p: "Здесь появится чат с ИИ-ассистентом: он ответит про тарифы и подготовку (Этап 3 проекта).",
     min_s: "мин", sec_s: "сек",
@@ -80,6 +82,7 @@ const T = {
     content_t: "Kontent", import: "Boshlang‘ich kontentni import qilish", imported: "Kontent import qilindi", add_q: "Savol qo‘shish", add_w: "So‘z qo‘shish",
     f_topic: "Mavzu", f_ko: "Savol matni (koreyscha)", f_audio: "Audio matni (tinglash uchun)", f_opt: "Variant", f_correct: "To‘g‘ri variant (1–4)", f_ex_ru: "Izoh (ruscha)", f_ex_uz: "Izoh (o‘zbekcha)", f_free: "Bepul",
     f_word: "So‘z (koreyscha)", f_tr_ru: "Tarjima (ruscha)", f_tr_uz: "Tarjima (o‘zbekcha)", added: "Qo‘shildi",
+    ai_t: "Sun’iy intellekt yordamchisini tekshirish", ai_p: "10 ta tekshiruv savolini yuboradi (har biri yangi suhbatda) va 3-bosqich jurnali uchun javoblarni ko‘rsatadi. Demo rejimda sun’iy intellekt emas, ma’lumotnoma javob beradi.", ai_run: "10 ta savolni ishga tushirish", ai_copy: "Jadvalni nusxalash", ai_copied: "Nusxalandi", ai_q: "Savol", ai_exp: "Kutilgan", ai_ans: "Yordamchi javobi",
     not_admin: "Bu bo‘lim faqat administrator uchun.", empty: "Hozircha kontent yo‘q. Administratorga: «Admin» → «Boshlang‘ich kontentni import qilish».",
     chat_t: "EPS-Trenajyor yordamchisi", chat_p: "Bu yerda sun’iy intellekt yordamchisi bilan chat paydo bo‘ladi: u tariflar va tayyorgarlik haqida javob beradi (loyihaning 3-bosqichi).",
     min_s: "daq", sec_s: "son",
@@ -484,6 +487,10 @@ async function admin() {
         <label for="w-ru">${t("f_tr_ru")}</label><input id="w-ru" required><label for="w-uz">${t("f_tr_uz")}</label><input id="w-uz" required>
         <label><input type="checkbox" id="w-free" style="width:auto;min-height:0"> ${t("f_free")}</label>
         <p class="err" id="w-msg" role="status"></p><button class="btn">${t("add_w")}</button></form></details>
+    </div>
+    <div class="card stack"><h2>${t("ai_t")}</h2><p class="small muted">${t("ai_p")}</p>
+      <div class="row"><button class="btn coral" id="ai-run">${t("ai_run")}</button><button class="btn ghost" id="ai-copy" hidden>${t("ai_copy")}</button><span class="small" id="ai-msg" style="color:var(--teal)"></span></div>
+      <div class="scroll"><table class="stack-t" id="ai-tbl" hidden style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left">№</th><th style="text-align:left">${t("ai_q")}</th><th style="text-align:left">${t("ai_exp")}</th><th style="text-align:left">${t("ai_ans")}</th></tr></thead><tbody></tbody></table></div>
     </div></section>`;
 }
 bind.admin = () => {
@@ -492,6 +499,19 @@ bind.admin = () => {
     b.disabled = true; const o = (await S.api.listOrders()).find((x) => x.uid === b.dataset.act);
     await S.api.activateOrder(o); await refreshUser(); render();
   }));
+  $("#ai-run").onclick = async () => {
+    const b = $("#ai-run"); b.disabled = true; const tb = $("#ai-tbl tbody"); tb.innerHTML = ""; $("#ai-tbl").hidden = false;
+    const rows = await runAssistantTests(S.api, S.lang, (r) => {
+      const tr = document.createElement("tr");
+      for (const v of [r.n, r.q, r.expect, r.answer]) { const td = document.createElement("td"); td.textContent = v; td.style.cssText = "border-top:1px solid var(--line);padding:8px;vertical-align:top"; tr.appendChild(td); }
+      tb.appendChild(tr);
+    });
+    S.aiRows = rows; b.disabled = false; $("#ai-copy").hidden = false;
+  };
+  $("#ai-copy").onclick = async () => {
+    const txt = (S.aiRows || []).map((r) => [r.n, r.q, r.expect, r.answer.replace(/\s+/g, " ")].join("\t")).join("\n");
+    try { await navigator.clipboard.writeText(txt); $("#ai-msg").textContent = t("ai_copied"); } catch { $("#ai-msg").textContent = "—"; }
+  };
   $("#seed").onclick = async () => { await S.api.importSeed(SEED); S.topics = await S.api.listTopics(); $("#seed-msg").textContent = t("imported"); };
   $("#qf").addEventListener("submit", async (e) => {
     e.preventDefault(); const v = (id) => $(id).value.trim();
@@ -515,10 +535,7 @@ document.querySelectorAll(".lang button").forEach((b) => (b.onclick = async () =
   setLang(b.dataset.lang);
   if (S.user) { try { await S.api.saveProfile({ lang: b.dataset.lang }); } catch {} }
 }));
-$("#fab").onclick = () => {
-  const c = $("#chat"); c.hidden = !c.hidden; $("#fab").setAttribute("aria-expanded", String(!c.hidden));
-  c.innerHTML = `<h3>${t("chat_t")}</h3><p class="small muted" style="margin-top:8px">${t("chat_p")}</p>`;
-};
+mountAssistant(() => ({ api: S.api, lang: S.lang, profile: S.profile, plan: S.plan }));
 
 async function refreshUser() {
   S.profile = await S.api.getProfile();
