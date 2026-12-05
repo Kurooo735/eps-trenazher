@@ -14,3 +14,11 @@ export const firebaseConfig = {
   messagingSenderId: "144945211179",
   appId: "1:144945211179:web:2783af122d6030c867476e",
 };
+
+
+// Ключ сайта reCAPTCHA Enterprise для App Check (нужен ИИ-ассистенту). Это тоже публичный ключ сайта, не секрет.
+// Где взять: см. ИНСТРУКЦИЯ.md, шаг 10.
+export const appCheckSiteKey = "6Lf9JkAuAAAAAKBEfyU6PgsnRx3kDSIe5JCi0jSK";
+
+// Модель Gemini для ассистента (Firebase AI Logic, Gemini Developer API, без оплаты).
+export const aiModel = "gemini-3.8-flash";
