@@ -24,3 +24,5 @@ export const aiModel = "gemini-3.8-flash";
 
 // Запасные модели: используются, если основная перегружена (ошибка 429 / overloaded).
 export const aiFallbackModels = ["gemini-3.5-flash-lite"];
+export const ttsModels = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"];
+export const ttsVoice = "Kore";
