@@ -1,5 +1,5 @@
 // EPS-Тренажёр — логика интерфейса. Экраны Э1–Э12 из PRD.
-import { createApi, normalizePhone, PRICES } from "./data.js";
+import { createApi, normalizePhone, PRICES, TR_MAX } from "./data.js";
 import { SEED } from "./seed.js";
 import { mountAssistant, runAssistantTests } from "./assistant.js";
 
@@ -8,7 +8,7 @@ const T = {
   ru: {
     loading: "Загрузка…", demo: "Демо-режим: данные хранятся только в этом браузере. Чтобы включить настоящую базу, заполните firebase-config.js (см. инструкцию).",
     resetDemo: "Сбросить демо-данные",
-    nav_cab: "Кабинет", nav_topics: "Тесты", nav_exam: "Пробный экзамен", nav_words: "Словарь", nav_plans: "Тарифы", nav_profile: "Профиль", nav_admin: "Админ",
+    nav_cab: "Кабинет", nav_topics: "Тесты", nav_exam: "Пробный экзамен", nav_exam_s: "Экзамен", nav_tr: "Переводчик", nav_tr_s: "Перевод", nav_words: "Словарь", nav_plans: "Тарифы", nav_profile: "Профиль", nav_admin: "Админ",
     hero_t: "Каждый день — шаг к 합격", hero_p: "Онлайн-тренажёр для подготовки к экзамену EPS-TOPIK: тесты в формате экзамена, объяснения на узбекском и русском, словарь производства и статистика прогресса.",
     start_free: "Начать бесплатно", have_acc: "У меня есть аккаунт",
     fact: "сдали EPS-TOPIK в 2026 году — 1 878 из 6 468 пришедших на экзамен", fact_src: "Источник: Агентство по миграции РУз, gov.uz",
@@ -42,6 +42,11 @@ const T = {
     f_topic: "Тема", f_ko: "Текст вопроса (корейский)", f_audio: "Текст для аудио (если аудирование)", f_opt: "Вариант", f_correct: "Правильный вариант (1–4)", f_ex_ru: "Объяснение (рус.)", f_ex_uz: "Объяснение (узб.)", f_free: "Бесплатный",
     f_word: "Слово (корейский)", f_tr_ru: "Перевод (рус.)", f_tr_uz: "Перевод (узб.)", added: "Добавлено",
     ai_t: "Проверка ИИ-ассистента", ai_p: "Отправляет 10 проверочных вопросов (каждый в новом разговоре) и показывает ответы для журнала Этапа 3. В демо-режиме отвечает справочник, а не ИИ.", ai_run: "Запустить 10 вопросов", ai_copy: "Скопировать таблицу", ai_copied: "Скопировано", ai_q: "Вопрос", ai_exp: "Ожидаем", ai_ans: "Ответ ассистента",
+    tr_t: "Переводчик", tr_p: "Корейский ↔ русский и узбекский. С произношением и озвучкой корейских фраз.", L_ko: "Корейский", L_ru: "Русский", L_uz: "Узбекский",
+    tr_ph: "Введите слово или фразу…", tr_go: "Перевести", tr_swap: "Поменять языки", tr_pron: "Произношение", tr_copy: "Копировать", tr_copied: "Скопировано", tr_listen: "Озвучить",
+    tr_hist: "Недавние переводы", tr_ex: "Примеры", tr_err: "Перевод сейчас недоступен. Попробуйте ещё раз через минуту.", tr_same: "Выберите разные языки.", tr_empty: "Введите текст для перевода.",
+    tr_demo: "Демо-режим: переводятся только слова из словаря тренажёра (например: 안전모, каска, kaska).", tr_miss: "В демо-режиме этого слова нет. Полный перевод заработает после подключения Firebase AI Logic.",
+    tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", tr_wait: "Перевожу…",
     not_admin: "Этот раздел только для администратора.", empty: "Контента пока нет. Администратору: откройте «Админ» → «Импортировать стартовый контент».",
     chat_t: "Ассистент EPS-Тренажёра", chat_p: "Здесь появится чат с ИИ-ассистентом: он ответит про тарифы и подготовку (Этап 3 проекта).",
     min_s: "мин", sec_s: "сек",
@@ -49,7 +54,7 @@ const T = {
   uz: {
     loading: "Yuklanmoqda…", demo: "Demo rejim: ma’lumotlar faqat shu brauzerda saqlanadi. Haqiqiy bazani yoqish uchun firebase-config.js faylini to‘ldiring (yo‘riqnomaga qarang).",
     resetDemo: "Demo ma’lumotlarini tozalash",
-    nav_cab: "Kabinet", nav_topics: "Testlar", nav_exam: "Sinov imtihoni", nav_words: "Lug‘at", nav_plans: "Tariflar", nav_profile: "Profil", nav_admin: "Admin",
+    nav_cab: "Kabinet", nav_topics: "Testlar", nav_exam: "Sinov imtihoni", nav_exam_s: "Imtihon", nav_tr: "Tarjimon", nav_tr_s: "Tarjima", nav_words: "Lug‘at", nav_plans: "Tariflar", nav_profile: "Profil", nav_admin: "Admin",
     hero_t: "Har kuni — 합격 sari bir qadam", hero_p: "EPS-TOPIK imtihoniga tayyorlanish uchun onlayn trenajyor: imtihon formatidagi testlar, o‘zbek va rus tillarida izohlar, ishlab chiqarish lug‘ati va natijalar statistikasi.",
     start_free: "Bepul boshlash", have_acc: "Menda akkaunt bor",
     fact: "2026-yilda EPS-TOPIKdan o‘tdi — imtihonga kelgan 6 468 kishidan 1 878 nafari", fact_src: "Manba: O‘zbekiston Migratsiya agentligi, gov.uz",
@@ -83,6 +88,11 @@ const T = {
     f_topic: "Mavzu", f_ko: "Savol matni (koreyscha)", f_audio: "Audio matni (tinglash uchun)", f_opt: "Variant", f_correct: "To‘g‘ri variant (1–4)", f_ex_ru: "Izoh (ruscha)", f_ex_uz: "Izoh (o‘zbekcha)", f_free: "Bepul",
     f_word: "So‘z (koreyscha)", f_tr_ru: "Tarjima (ruscha)", f_tr_uz: "Tarjima (o‘zbekcha)", added: "Qo‘shildi",
     ai_t: "Sun’iy intellekt yordamchisini tekshirish", ai_p: "10 ta tekshiruv savolini yuboradi (har biri yangi suhbatda) va 3-bosqich jurnali uchun javoblarni ko‘rsatadi. Demo rejimda sun’iy intellekt emas, ma’lumotnoma javob beradi.", ai_run: "10 ta savolni ishga tushirish", ai_copy: "Jadvalni nusxalash", ai_copied: "Nusxalandi", ai_q: "Savol", ai_exp: "Kutilgan", ai_ans: "Yordamchi javobi",
+    tr_t: "Tarjimon", tr_p: "Koreyscha ↔ ruscha va o‘zbekcha. Koreyscha iboralarning talaffuzi va ovozi bilan.", L_ko: "Koreyscha", L_ru: "Ruscha", L_uz: "O‘zbekcha",
+    tr_ph: "So‘z yoki ibora kiriting…", tr_go: "Tarjima qilish", tr_swap: "Tillarni almashtirish", tr_pron: "Talaffuz", tr_copy: "Nusxalash", tr_copied: "Nusxalandi", tr_listen: "Tinglash",
+    tr_hist: "Oxirgi tarjimalar", tr_ex: "Misollar", tr_err: "Tarjima hozir ishlamayapti. Bir daqiqadan keyin qayta urinib ko‘ring.", tr_same: "Turli tillarni tanlang.", tr_empty: "Tarjima uchun matn kiriting.",
+    tr_demo: "Demo rejim: faqat trenajyor lug‘atidagi so‘zlar tarjima qilinadi (masalan: 안전모, каска, kaska).", tr_miss: "Demo rejimda bu so‘z yo‘q. To‘liq tarjima Firebase AI Logic ulangandan keyin ishlaydi.",
+    tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", tr_wait: "Tarjima qilinmoqda…",
     not_admin: "Bu bo‘lim faqat administrator uchun.", empty: "Hozircha kontent yo‘q. Administratorga: «Admin» → «Boshlang‘ich kontentni import qilish».",
     chat_t: "EPS-Trenajyor yordamchisi", chat_p: "Bu yerda sun’iy intellekt yordamchisi bilan chat paydo bo‘ladi: u tariflar va tayyorgarlik haqida javob beradi (loyihaning 3-bosqichi).",
     min_s: "daq", sec_s: "son",
@@ -103,10 +113,42 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 const EXAM = { n: 20, minutes: 25 };
 const DAILY = 10;
 
+// ---- иконки (контурные, 24×24) и кольцо прогресса
+const IC = {
+  cabinet: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  topics: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  exam: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+  words: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7"/>',
+  plans: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  t1: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19v3h-19zM10 7.2V11M14 7.2V11"/>',
+  t2: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  t3: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
+  t4: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  cal: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  translate: '<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 5.5 6.5M10.5 5c-.8 3.5-3.2 6.5-6 8"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/>',
+  swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  speaker: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+};
+const icon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ""}</svg>`;
+const topicIcon = (tp) => IC[tp.id] ? tp.id : tp.section === "listening" ? "t4" : "t1";
+const ring = (pct, size = 64, color = "var(--teal)", label = "", track = "var(--sand2)", text = "var(--navy)") => {
+  const r = 15.5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct || 0));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" role="img" aria-label="${v}%"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${track}" stroke-width="3.2"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${(c * v) / 100} ${c}" transform="rotate(-90 18 18)"/><text x="18" y="${label ? 18.2 : 19.6}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="${label ? 8 : 8.5}" fill="${text}">${label || v + "%"}</text></svg>`;
+};
+
 try { S.lang = localStorage.getItem("eps-lang") || "ru"; } catch {}
 
 // ------------------------------------------------------------ навигация
-const VIEWS = { home, auth, cabinet, topics, exam, words, plans, profile, admin };
+const VIEWS = { home, auth, cabinet, topics, exam, words, translate, plans, profile, admin };
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else render(); }
 window.addEventListener("hashchange", render);
 
@@ -122,11 +164,12 @@ function render() {
   const nav = $("#nav");
   nav.hidden = !S.user;
   if (S.user) {
-    const items = [["cabinet", "nav_cab"], ["topics", "nav_topics"], ["exam", "nav_exam"], ["words", "nav_words"], ["plans", "nav_plans"], ["profile", "nav_profile"]];
+    const items = [["cabinet", "nav_cab"], ["topics", "nav_topics"], ["exam", "nav_exam"], ["words", "nav_words"], ["translate", "nav_tr"], ["plans", "nav_plans"], ["profile", "nav_profile"]];
     if (S.admin) items.push(["admin", "nav_admin"]);
-    nav.innerHTML = items.map(([k, l]) => `<a href="#${k}" ${k === v || (v === "quiz" && k === "topics") ? 'aria-current="page"' : ""}>${t(l)}</a>`).join("");
+    nav.innerHTML = items.map(([k, l]) => `<a href="#${k}" ${k === v || (v === "quiz" && k === "topics") ? 'aria-current="page"' : ""}>${icon(k, 20)}<span class="l">${t(l)}</span><span class="s">${t(l + "_s") === l + "_s" ? t(l) : t(l + "_s")}</span></a>`).join("");
   }
-  const banner = S.api?.mode === "demo" ? `<p class="note demo">${t("demo")} <button class="btn ghost" style="min-height:36px;margin-left:6px" id="reset-demo">${t("resetDemo")}</button></p>` : "";
+  document.body.classList.toggle("tabs", !!S.user);
+  const banner = S.api?.mode === "demo" ? `<div class="note demo row between" style="gap:8px"><span>${t("demo")}</span><button class="btn ghost" style="min-height:36px;padding:0 14px" id="reset-demo">${t("resetDemo")}</button></div>` : "";
   (v === "quiz" ? quizView : VIEWS[v] || home)().then((html) => {
     app.innerHTML = (banner ? `<div style="margin-bottom:16px">${banner}</div>` : "") + html;
     $("#reset-demo")?.addEventListener("click", () => S.api.resetDemo());
@@ -138,49 +181,98 @@ const bind = {};
 
 // ------------------------------------------------------------ Э1 Главная
 const tariffCards = (withButtons) => [["free", 0, "free_d", ""], ["month", PRICES.month, "month_d", "per_month"], ["exam", PRICES.exam, "exam_d", "per_3"]]
-  .map(([k, price, d, per], i) => `<div class="card" style="${i === 1 ? "background:var(--navy);color:#fff" : ""}">
-    <h3 style="${i === 1 ? "color:#fff" : ""}">${t(k)}</h3>
-    <p style="font:800 30px Montserrat,sans-serif;color:${i === 1 ? "#fff" : "var(--coral)"};margin:8px 0;white-space:nowrap">${fmt(price)} <span style="font:600 14px Inter">${price ? t(per) : t("sum")}</span></p>
-    <p class="small" style="${i === 1 ? "color:#DCE4F2" : ""}">${t(d)}</p>
-    ${withButtons && k !== "free" ? `<button class="btn ${i === 1 ? "coral" : ""} block" style="margin-top:14px" data-order="${k}">${t("order")}</button>` : ""}
+  .map(([k, price, d, per], i) => `<div class="tariff ${i === 1 ? "hot" : ""}">
+    ${i === 2 ? `<span class="ribbon">−${fmt(PRICES.month * 3 - PRICES.exam)} ${t("sum")}</span>` : ""}
+    <h3>${t(k)}</h3>
+    <p class="price">${fmt(price)} <small>${price ? t(per) : t("sum")}</small></p>
+    <ul class="feat">${t(d).split(/, | \+ /).map((x) => `<li>${icon("check", 18)}<span>${esc(x[0].toUpperCase() + x.slice(1))}</span></li>`).join("")}</ul>
+    ${withButtons && k !== "free" ? `<button class="btn ${i === 1 ? "coral" : ""} block" data-order="${k}">${t("order")}</button>` : ""}
   </div>`).join("");
+const TARIFF_CSS = `<style>
+.tariff{position:relative;background:#fff;border-radius:var(--r);padding:26px 22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.tariff.hot{background:var(--navy);color:#fff;transform:translateY(-6px)}.tariff.hot h3,.tariff.hot .price{color:#fff}.tariff.hot .feat svg{color:var(--coral)}
+.tariff .price{font:800 34px/1.1 Montserrat,sans-serif;color:var(--navy);white-space:nowrap}.tariff .price small{font:600 14px Inter,sans-serif;opacity:.75}
+.feat{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px;font-size:15px;flex:1}.feat li{display:flex;gap:8px;align-items:flex-start}.feat svg{color:var(--teal);flex:none;margin-top:2px}
+.ribbon{position:absolute;top:-11px;right:18px;background:var(--coral);color:#fff;font:700 12px Inter,sans-serif;padding:5px 11px;border-radius:99px;white-space:nowrap}
+</style>`;
 
 async function home() {
-  return `<section class="stack" style="gap:28px">
-  <div class="grid2" style="align-items:center">
-    <div class="stack">
+  const tiles = "합격안전작업공장시험기계".split("");
+  return `<style>
+  .hero{background:var(--navy);color:#fff;margin-top:-22px;padding-block:clamp(36px,6vw,72px);position:relative;overflow:hidden}
+  .hero::before{content:"합격 안전 작업 공장 시험";position:absolute;inset:auto -40px -60px auto;font:900 clamp(90px,16vw,200px)/1 "Noto Sans KR",sans-serif;color:rgba(255,255,255,.04);white-space:nowrap;pointer-events:none}
+  .hero .in{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative}
+  .hero h1{color:#fff}.hero h1 .ko{color:var(--coral)}
+  .hero p.lead{font-size:clamp(16px,2vw,19px);color:#D5DEEE;max-width:34em}
+  .hero .trust{display:flex;align-items:center;gap:14px;margin-top:6px;color:#C9D6EE;font-size:14px}
+  .hero .trust b{font:800 28px Montserrat,sans-serif;color:#fff}
+  .mock{justify-self:center;position:relative;width:min(300px,100%)}
+  .mock .ph{background:#0F1A30;border-radius:34px;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(-3deg)}
+  .mock .sc{background:var(--sand);border-radius:26px;padding:16px;color:var(--ink);display:grid;gap:9px;font-size:13px}
+  .mock .o{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+  .mock .o i{font:700 11px Montserrat;font-style:normal;width:20px;height:20px;border-radius:6px;background:var(--sand2);display:grid;place-items:center;color:var(--navy)}
+  .mock .o.ok{border-color:var(--teal);background:var(--tealbg)}.mock .o.ok i{background:var(--teal);color:#fff}
+  .float{position:absolute;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 12px 28px -10px rgba(0,0,0,.5);font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .float.a{left:-30px;bottom:14%}.float.b{right:-16px;top:-16px;background:var(--coral);color:#fff}
+  .why .card{display:grid;gap:12px}
+  .stat{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+  .stat .num{font:800 clamp(56px,10vw,88px)/1 Montserrat,sans-serif;color:var(--coral)}
+  @media (max-width:760px){.hero .in{grid-template-columns:1fr}.mock{margin-top:18px}.float.a{left:-6px}.float.b{right:-2px}.stat{grid-template-columns:1fr;gap:6px}}
+  </style>${TARIFF_CSS}
+  <section class="hero bleed"><div class="in">
+    <div class="stack" style="gap:22px">
+      <span class="tag" style="background:rgba(255,255,255,.12);color:#fff;justify-self:start">EPS-TOPIK · E-9</span>
       <h1>${t("hero_t").replace("합격", '<span class="ko">합격</span>')}</h1>
-      <p style="font-size:18px">${t("hero_p")}</p>
-      <div class="row"><a class="btn coral" href="#auth" data-mode="register">${t("start_free")}</a><a class="btn ghost" href="#auth" data-mode="login">${t("have_acc")}</a></div>
+      <p class="lead">${t("hero_p")}</p>
+      <div class="row"><a class="btn coral" href="#auth" data-mode="register">${t("start_free")} ${icon("arrow", 18)}</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" href="#auth" data-mode="login">${t("have_acc")}</a></div>
     </div>
-    <div class="card" style="background:var(--navy);color:#fff;padding:28px">
-      <p style="font:800 clamp(56px,12vw,84px)/1 Montserrat,sans-serif;color:#fff">29%</p>
-      <p style="margin-top:8px">${t("fact")}</p>
-      <p class="small" style="color:#9DB0D3;margin-top:10px">${t("fact_src")}</p>
+    <div class="mock" aria-hidden="true">
+      <div class="ph"><div class="sc">
+        <div class="row between"><b class="mont" style="color:var(--navy)">${t("reading")} · 7/20</b><span class="tag coral">D-45</span></div>
+        <div class="bar" style="height:6px"><i style="width:35%;background:var(--navy)"></i></div>
+        <p class="ko" style="font-size:16px;font-weight:700;margin:4px 0">안전모를 쓰세요.</p>
+        <div class="o"><i>A</i>${S.lang === "uz" ? "Qo‘lqopni yechish" : "Снять перчатки"}</div>
+        <div class="o ok"><i>B</i>${S.lang === "uz" ? "Kaskani kiyish" : "Надеть каску"}</div>
+        <div class="o"><i>C</i>${S.lang === "uz" ? "Dastgohni o‘chirish" : "Выключить станок"}</div>
+        <div style="background:var(--tealbg);border-radius:10px;padding:8px 10px"><b style="color:var(--teal)">${t("correct")}</b> <span class="ko">안전모</span> — ${S.lang === "uz" ? "kaska" : "каска"}</div>
+      </div></div>
+      <div class="float a">${icon("chart", 18)} +12%</div>
+      <div class="float b">${icon("check", 16)} 합격</div>
     </div>
-  </div>
-  <div class="grid3">${[["b1t", "b1p"], ["b2t", "b2p"], ["b3t", "b3p"]].map(([a, b]) => `<div class="card"><h3>${t(a)}</h3><p class="muted" style="margin-top:6px">${t(b)}</p></div>`).join("")}</div>
-  <div class="stack"><h2>${t("plans_t")}</h2><div class="grid3">${tariffCards(false)}</div><p class="small muted">${t("honest")}</p></div>
+  </div></section>
+
+  <section class="stack" style="gap:34px;margin-top:34px">
+    <div class="card stat"><span class="num">29%</span><div><p style="font-size:18px;font-weight:600">${t("fact")}</p><p class="small muted" style="margin-top:6px">${t("fact_src")}</p></div></div>
+    <div class="grid3 why">${[["topics", "b1t", "b1p", "navy"], ["t1", "b2t", "b2p", "coral"], ["chart", "b3t", "b3p", "teal"]].map(([ic, a, b, c]) => `<div class="card"><span class="ic ${c}">${icon(ic, 24)}</span><h3>${t(a)}</h3><p class="muted">${t(b)}</p></div>`).join("")}</div>
+    <div class="stack"><span class="kicker">${t("plans_t")}</span><div class="grid3" style="padding-top:8px">${tariffCards(false)}</div><p class="small muted">${t("honest")}</p></div>
   </section>`;
 }
+
 bind.home = () => document.querySelectorAll("[data-mode]").forEach((a) => a.addEventListener("click", () => (S.authMode = a.dataset.mode)));
 
 // ------------------------------------------------------------ Э2 Вход / регистрация
 async function auth() {
   const reg = (S.authMode || "register") === "register";
-  return `<section style="max-width:440px;margin:0 auto" class="card">
-    <div class="row" role="tablist" style="margin-bottom:8px">
-      <button class="btn ${reg ? "" : "ghost"}" id="tab-reg" style="flex:1">${t("register")}</button>
-      <button class="btn ${reg ? "ghost" : ""}" id="tab-log" style="flex:1">${t("login")}</button></div>
+  return `<style>.authwrap{display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:var(--sh);background:#fff}
+  .authside{background:var(--navy);color:#fff;padding:36px;display:flex;flex-direction:column;gap:18px;justify-content:center;position:relative;overflow:hidden}
+  .authside::after{content:"합";position:absolute;right:-30px;bottom:-70px;font:900 240px/1 "Noto Sans KR";color:rgba(255,255,255,.05)}
+  .authside li{display:flex;gap:10px;align-items:center;color:#D5DEEE}.authside li svg{color:var(--coral)}
+  @media (max-width:760px){.authwrap{grid-template-columns:1fr}.authside{display:none}}</style>
+  <div class="authwrap"><div class="authside"><h2 style="color:#fff">${t("hero_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</h2>
+  <ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px">${["b1t", "b2t", "b3t"].map((k) => `<li>${icon("check", 20)}${t(k)}</li>`).join("")}</ul></div>
+  <section class="card" style="box-shadow:none;padding:32px">
+    <div class="row" role="tablist" style="margin-bottom:8px;background:var(--sand);padding:4px;border-radius:16px;gap:4px">
+      <button class="btn ${reg ? "" : "ghost"}" id="tab-reg" style="flex:1;${reg ? "" : "border:0"}">${t("register")}</button>
+      <button class="btn ${reg ? "ghost" : ""}" id="tab-log" style="flex:1;${reg ? "border:0" : ""}">${t("login")}</button></div>
     <form id="auth-form" novalidate>
       ${reg ? `<label for="f-name">${t("name")}</label><input id="f-name" autocomplete="given-name" required>` : ""}
       <label for="f-phone">${t("phone")}</label>
-      <div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600">+998</span><input id="f-phone" inputmode="tel" autocomplete="tel" placeholder="${t("phone_ph")}" required></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="tag gray" style="min-height:50px;padding:0 14px;border-radius:14px;font-size:16px">+998</span><input id="f-phone" inputmode="tel" autocomplete="tel" placeholder="${t("phone_ph")}" required></div>
       <label for="f-pass">${t("pass")}</label><input id="f-pass" type="password" autocomplete="${reg ? "new-password" : "current-password"}" required>
       ${reg ? `<label for="f-lang">${t("lang")}</label><select id="f-lang"><option value="uz" ${S.lang === "uz" ? "selected" : ""}>O‘zbekcha</option><option value="ru" ${S.lang === "ru" ? "selected" : ""}>Русский</option></select>` : ""}
       <p class="err" id="f-err" role="alert"></p>
       <button class="btn coral block" id="f-submit">${reg ? t("do_register") : t("do_login")}</button>
-    </form></section>`;
+    </form></section></div>`;
 }
 bind.auth = () => {
   $("#tab-reg").onclick = () => { S.authMode = "register"; render(); };
@@ -219,32 +311,40 @@ async function stats() {
 async function cabinet() {
   const st = await stats();
   const name = esc(S.profile?.name || "");
-  let dleft = "";
+  let dnum = null;
   if (S.profile?.examDate) {
     const d = Math.ceil((new Date(S.profile.examDate + "T00:00") - new Date(todayStr() + "T00:00")) / 864e5);
-    if (d >= 0) dleft = `<span class="tag coral" style="font-size:18px;padding:6px 14px">D-${d}</span>`;
+    if (d >= 0) dnum = d;
   }
   const topicRows = S.topics.map((tp) => {
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : 0;
-    return `<div><div class="row" style="justify-content:space-between"><span>${esc(tl(tp, "title"))}</span><b>${v ? best + "%" : "—"}</b></div><div class="bar ${best < 60 ? "low" : ""}"><i style="width:${best}%"></i></div></div>`;
+    return `<div class="row" style="gap:12px;flex-wrap:nowrap"><span class="ic navy" style="width:40px;height:40px;border-radius:12px">${icon(topicIcon(tp), 20)}</span>
+      <div style="flex:1"><div class="row between" style="margin-bottom:6px"><span style="font-weight:600;font-size:15px">${esc(tl(tp, "title"))}</span><b class="small">${v ? best + "%" : "—"}</b></div><div class="bar ${best < 60 ? "low" : ""}"><i style="width:${best}%"></i></div></div></div>`;
   }).join("");
   return `<section class="stack">
-    <div class="row" style="justify-content:space-between"><h1 style="font-size:30px">${t("hello")}, ${name}!</h1>${dleft}</div>
-    ${dleft ? "" : `<p class="note ok">${t("set_date")}</p>`}
-    <div class="grid2">
-      <div class="card" style="background:var(--navy);color:#fff">
-        <p class="small" style="color:#9DB0D3;font-weight:600">${t("daily_t").toUpperCase()}</p>
-        <p style="font:700 22px Montserrat,sans-serif;margin:8px 0 16px">${DAILY} ${t("daily_p")}</p>
-        <button class="btn coral block" id="daily">${t("daily_go")}</button>
-      </div>
-      <div class="card"><h3>${t("stat_t")}</h3>
-        <div class="row" style="margin:12px 0 16px;gap:24px"><div><p style="font:800 32px Montserrat">${st.att.length}</p><p class="small muted">${t("tests_done")}</p></div>
-        <div><p style="font:800 32px Montserrat;color:${st.avg >= 60 ? "var(--teal)" : "var(--coral)"}">${st.att.length ? st.avg + "%" : "—"}</p><p class="small muted">${t("avg")}</p></div></div>
-        <div class="stack" style="gap:10px">${topicRows}</div></div>
+    <div class="card navy" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:center;padding:26px">
+      <div class="stack" style="gap:8px"><span class="kicker">${t("nav_cab")}</span><h1 style="font-size:clamp(26px,4vw,36px)">${t("hello")}, ${name}!</h1>
+      <p style="color:#C9D6EE">${t("hero_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</p></div>
+      ${dnum !== null ? `<div style="text-align:center"><span class="tag coral" style="font:800 20px Montserrat,sans-serif;padding:10px 16px;border-radius:16px">D-${dnum}</span><p class="small" style="color:#C9D6EE;margin-top:6px">${t("days_left")}</p></div>` : `<a class="btn light" href="#profile" style="min-height:44px">${icon("cal", 18)} ${t("exam_date")}</a>`}
     </div>
-    <div class="card"><h3>${t("last_exams")}</h3>${st.exams.length ? `<div class="stack" style="gap:8px;margin-top:10px">${st.exams.slice(0, 5).map((a) => `<div class="row" style="justify-content:space-between"><span class="muted">${new Date(a.createdAt).toLocaleDateString("ru-RU")}</span><b>${a.score}/${a.total} · ${a.percent}%</b></div>`).join("")}</div>` : `<p class="muted" style="margin-top:8px">${t("no_data")}</p>`}</div>
+    ${dnum !== null ? "" : `<p class="note ok">${t("set_date")}</p>`}
+    <div class="grid2">
+      <div class="card" style="display:grid;gap:14px;background:linear-gradient(135deg,#fff 60%,var(--coralbg))">
+        <div class="row" style="gap:14px"><span class="ic coral">${icon("bolt", 24)}</span><div><span class="kicker">${t("daily_t")}</span><p class="mont" style="font-weight:700;font-size:20px;color:var(--navy)">${DAILY} ${t("daily_p")}</p></div></div>
+        <button class="btn coral block" id="daily">${t("daily_go")} ${icon("arrow", 18)}</button>
+      </div>
+      <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center">
+        ${ring(st.avg, 96, st.avg >= 60 ? "var(--teal)" : "var(--coral)", st.att.length ? "" : "—")}
+        <div class="stack" style="gap:6px"><h3>${t("stat_t")}</h3><p><span class="big">${st.att.length}</span> <span class="muted small">${t("tests_done")}</span></p><p class="small muted">${t("avg")}: <b style="color:var(--ink)">${st.att.length ? st.avg + "%" : "—"}</b></p></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card stack" style="gap:16px"><h3>${t("topics_t")}</h3>${topicRows}</div>
+      <div class="card"><h3>${t("last_exams")}</h3>${st.exams.length ? `<div class="stack" style="gap:10px;margin-top:14px">${st.exams.slice(0, 5).map((a) => `<div class="row between" style="padding:10px 12px;background:var(--sand);border-radius:12px"><span class="muted small">${new Date(a.createdAt).toLocaleDateString("ru-RU")}</span><b>${a.score}/${a.total} · <span style="color:${a.percent >= 60 ? "var(--teal)" : "var(--coral)"}">${a.percent}%</span></b></div>`).join("")}</div>` : `<div style="text-align:center;padding:20px 0"><span class="ic navy" style="margin:0 auto 10px">${icon("exam", 24)}</span><p class="muted">${t("no_data")}</p><a class="btn ghost" style="margin-top:12px" href="#exam">${t("nav_exam")}</a></div>`}</div>
+    </div>
   </section>`;
 }
+
 bind.cabinet = () => ($("#daily").onclick = async () => {
   const st = await stats();
   const pool = await S.api.listQuestions({ paid: paid() });
@@ -258,16 +358,18 @@ async function topics() {
   if (!S.topics.length) return `<p class="note demo">${t("empty")}</p>`;
   const st = await stats();
   const all = await S.api.listQuestions({ paid: paid() });
-  return `<section class="stack"><h1 style="font-size:30px">${t("topics_t")}</h1><div class="grid2">${S.topics.map((tp) => {
+  return `<section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div><div class="grid2">${S.topics.map((tp) => {
     const n = all.filter((q) => q.topic === tp.id).length; const open = n > 0;
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
-    return `<div class="card stack" style="gap:10px">
-      <div class="row" style="justify-content:space-between"><span class="tag ${tp.section === "listening" ? "coral" : "teal"}">${t(tp.section)}</span>${tp.free ? `<span class="tag gray">${t("free")}</span>` : ""}</div>
-      <h3>${esc(tl(tp, "title"))}</h3>
-      ${best !== null ? `<div><p class="small muted">${t("best")}: <b>${best}%</b></p><div class="bar ${best < 60 ? "low" : ""}"><i style="width:${best}%"></i></div></div>` : ""}
-      ${open ? `<button class="btn block" data-topic="${esc(tp.id)}">${n} ${t("q_count")} →</button>` : `<button class="btn ghost block" data-locked="1">${t("locked")}</button>`}
+    const lis = tp.section === "listening";
+    return `<div class="card" style="display:grid;gap:16px;${open ? "" : "background:#FBFAF7"}">
+      <div class="row" style="gap:14px;flex-wrap:nowrap"><span class="ic ${lis ? "coral" : "navy"}" style="width:56px;height:56px;border-radius:16px">${icon(topicIcon(tp), 28)}</span>
+        <div style="flex:1"><div class="row" style="gap:6px;margin-bottom:4px"><span class="tag ${lis ? "coral" : "teal"}">${t(tp.section)}</span>${tp.free ? `<span class="tag gray">${t("free")}</span>` : ""}</div><h3>${esc(tl(tp, "title"))}</h3></div>
+        ${best !== null ? ring(best, 58, best >= 60 ? "var(--teal)" : "var(--coral)") : ""}</div>
+      ${open ? `<button class="btn block" data-topic="${esc(tp.id)}">${icon("play", 16)} ${n} ${t("q_count")}</button>` : `<button class="btn ghost block" data-locked="1">${icon("lock", 18)} ${t("locked")}</button>`}
     </div>`; }).join("")}</div></section>`;
 }
+
 bind.topics = () => {
   document.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = async () => {
     const tp = S.topics.find((x) => x.id === b.dataset.topic);
@@ -297,30 +399,40 @@ async function quizView() {
   if (Q.done) return resultView();
   const q = Q.qs[Q.i]; const exam = Q.type === "exam"; const chosen = Q.answers[Q.i];
   const reveal = !exam && chosen !== undefined;
-  const opts = q.order.map((oi) => {
-    let style = "";
-    if (reveal && oi === q.correct) style = "border-color:var(--teal);background:var(--tealbg)";
-    else if (reveal && oi === chosen) style = "border-color:var(--coral);background:var(--coralbg)";
-    else if (exam && oi === chosen) style = "border-color:var(--navy);background:#EEF2F9";
-    return `<button class="opt ko" data-o="${oi}" ${reveal ? "disabled" : ""} style="${style}">${esc(q.opts[oi])}</button>`;
+  const opts = q.order.map((oi, k) => {
+    let cls = "";
+    if (reveal && oi === q.correct) cls = "ok";
+    else if (reveal && oi === chosen) cls = "bad";
+    else if (exam && oi === chosen) cls = "sel";
+    return `<button class="opt ${cls}" data-o="${oi}" ${reveal ? "disabled" : ""}><span class="lt">${reveal && oi === q.correct ? icon("check", 16) : "ABCD"[k]}</span><span class="ko">${esc(q.opts[oi])}</span></button>`;
   }).join("");
   const last = Q.i === Q.qs.length - 1;
-  return `<style>.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;margin:8px 0;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}.opt:disabled{cursor:default}</style>
-  <section style="max-width:640px;margin:0 auto" class="stack">
-    <div class="row" style="justify-content:space-between"><span class="muted">${esc(Q.title)}</span>${exam ? `<span class="tag coral" id="timer" aria-live="polite">${t("time_left")} …</span>` : ""}</div>
-    <div class="bar"><i style="width:${((Q.i + (chosen !== undefined ? 1 : 0)) / Q.qs.length) * 100}%;background:var(--navy)"></i></div>
-    <div class="card">
-      <p class="small muted">${t("question")} ${Q.i + 1} ${t("of")} ${Q.qs.length}</p>
-      ${q.audio ? `<button class="btn ghost" id="play" style="margin:10px 0">▶ ${t("listen")}</button><p class="note demo small" id="voice-note" hidden>${t("no_voice")} <span class="ko">${esc(q.audio)}</span></p>` : ""}
-      <p class="ko" style="font-size:20px;font-weight:500;margin:10px 0 6px">${esc(q.ko)}</p>
+  const segs = Q.qs.map((_, i) => `<i class="${i < Q.i || (i === Q.i && chosen !== undefined) ? (exam ? "d" : Q.answers[i] === Q.qs[i].correct ? "g" : "r") : i === Q.i ? "c" : ""}"></i>`).join("");
+  return `<style>
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:10px 14px;margin:10px 0;border:2px solid var(--line);border-radius:16px;background:#fff;font-size:18px;cursor:pointer;color:var(--ink);transition:border-color .15s,transform .1s}
+  .opt:hover:not(:disabled){border-color:var(--navy3);transform:translateX(2px)}.opt:disabled{cursor:default}
+  .opt .lt{flex:none;width:32px;height:32px;border-radius:10px;background:var(--sand2);display:grid;place-items:center;font:700 14px Montserrat,sans-serif;color:var(--navy)}
+  .opt.ok{border-color:var(--teal);background:var(--tealbg)}.opt.ok .lt{background:var(--teal);color:#fff}
+  .opt.bad{border-color:var(--coral);background:var(--coralbg)}.opt.bad .lt{background:var(--coral);color:#fff}
+  .opt.sel{border-color:var(--navy);background:var(--navybg)}.opt.sel .lt{background:var(--navy);color:#fff}
+  .segs{display:flex;gap:4px}.segs i{flex:1;height:7px;border-radius:9px;background:var(--sand2)}.segs i.c{background:var(--navy3)}.segs i.g{background:var(--teal)}.segs i.r{background:var(--coral)}.segs i.d{background:var(--navy)}
+  </style>
+  <section style="max-width:680px;margin:0 auto" class="stack">
+    <div class="row between"><span class="tag navy">${esc(Q.title)}</span>${exam ? `<span class="tag coral" id="timer" aria-live="polite" style="font-size:15px;padding:6px 12px">${t("time_left")} …</span>` : ""}</div>
+    <div class="segs" aria-hidden="true">${segs}</div>
+    <div class="card" style="padding:26px">
+      <p class="kicker" style="color:var(--gray)">${t("question")} ${Q.i + 1} ${t("of")} ${Q.qs.length}</p>
+      ${q.audio ? `<button class="btn ghost" id="play" style="margin:12px 0 0">${icon("t4", 20)} ${t("listen")}</button><p class="note demo small" id="voice-note" hidden style="margin-top:10px">${t("no_voice")} <span class="ko">${esc(q.audio)}</span></p>` : ""}
+      <p class="ko" style="font-size:clamp(20px,3vw,24px);font-weight:700;margin:14px 0 8px;color:var(--navy);line-height:1.4">${esc(q.ko)}</p>
       ${opts}
-      ${reveal ? `<div class="note ${chosen === q.correct ? "ok" : "demo"}" style="margin-top:10px"><b>${chosen === q.correct ? t("correct") : t("wrong") + " " + t("answer_is") + " " + esc(q.opts[q.correct])}</b><br>${esc(tl(q, "ex"))}</div>` : ""}
+      ${reveal ? `<div class="note ${chosen === q.correct ? "ok" : "demo"}" style="margin-top:12px;font-size:15px"><b style="color:${chosen === q.correct ? "var(--teal)" : "var(--coral2)"}">${chosen === q.correct ? t("correct") : t("wrong") + " " + t("answer_is") + " " + esc(q.opts[q.correct])}</b><br>${esc(tl(q, "ex"))}</div>` : ""}
     </div>
-    <div class="row" style="justify-content:space-between">
+    <div class="row between">
       ${exam && Q.i > 0 ? `<button class="btn ghost" id="prev">${t("prev")}</button>` : "<span></span>"}
       ${exam ? `<button class="btn ${last ? "coral" : ""}" id="next">${last ? t("finish") : t("next")}</button>` : reveal ? `<button class="btn ${last ? "coral" : ""}" id="next">${last ? t("finish") : t("next")}</button>` : ""}
     </div></section>`;
 }
+
 bind.quiz = () => {
   const Q = S.quiz; if (!Q) return;
   if (Q.done) return bindResult();
@@ -353,12 +465,12 @@ async function resultView() {
   const Q = S.quiz; const wrong = Q.qs.filter((q, i) => Q.answers[i] !== q.correct);
   return `<section style="max-width:640px;margin:0 auto" class="stack">
     ${Q.timeUp ? `<p class="note demo">${t("time_up")}</p>` : ""}
-    <div class="card" style="text-align:center">
-      <p class="muted">${t("result_t")} · ${esc(Q.title)}</p>
-      <p style="font:800 72px/1.1 Montserrat,sans-serif;color:${Q.percent >= 60 ? "var(--teal)" : "var(--coral)"}">${Q.percent}%</p>
-      <p>${t("right_n")}: <b>${Q.score}</b> · ${t("wrong_n")}: <b>${wrong.length}</b></p>
+    <div class="card navy" style="display:grid;justify-items:center;gap:10px;text-align:center;padding:30px">
+      <span class="kicker">${t("result_t")} · ${esc(Q.title)}</span>
+      ${ring(Q.percent, 150, Q.percent >= 60 ? "var(--teal)" : "var(--coral)", "", "rgba(255,255,255,.14)", "#fff")}
+      <div class="row" style="gap:10px;justify-content:center"><span class="tag teal">${icon("check", 14)} ${t("right_n")}: ${Q.score}</span><span class="tag" style="background:var(--coralbg);color:var(--coral2)">${t("wrong_n")}: ${wrong.length}</span></div>
     </div>
-    ${wrong.length ? `<div class="card stack" style="gap:12px">${wrong.map((q) => `<div><p class="ko"><b>${esc(q.ko)}</b></p><p class="small">${t("answer_is")} <span class="ko">${esc(q.opts[q.correct])}</span></p><p class="small muted">${esc(tl(q, "ex"))}</p></div>`).join("")}</div>` : ""}
+    ${wrong.length ? `<div class="card stack" style="gap:0">${wrong.map((q, i) => `<div style="padding:14px 0;${i ? "border-top:1px solid var(--line)" : ""}"><p class="ko" style="font-weight:700;color:var(--navy)">${esc(q.ko)}</p><p class="small" style="margin-top:4px">${t("answer_is")} <b class="ko" style="color:var(--teal)">${esc(q.opts[q.correct])}</b></p><p class="small muted" style="margin-top:4px">${esc(tl(q, "ex"))}</p></div>`).join("")}</div>` : ""}
     <div class="row">${wrong.length ? `<button class="btn coral" id="retry">${t("retry_err")}</button>` : ""}<button class="btn ghost" id="again">${t("again")}</button><a class="btn ghost" href="#cabinet">${t("to_cab")}</a></div>
   </section>`;
 }
@@ -373,9 +485,10 @@ async function exam() {
   const usedFree = !paid() && st.exams.length >= 1;
   const pool = await S.api.listQuestions({ paid: paid() });
   const n = Math.min(EXAM.n, pool.length);
-  return `<section style="max-width:640px;margin:0 auto" class="card stack">
-    <h1 style="font-size:30px">${t("exam_t")}</h1><p>${t("exam_p")}</p>
-    <div class="row" style="gap:28px"><div><p style="font:800 36px Montserrat">${n}</p><p class="small muted">${t("exam_q")}</p></div><div><p style="font:800 36px Montserrat">${EXAM.minutes}</p><p class="small muted">${t("exam_min")}</p></div></div>
+  return `<section style="max-width:680px;margin:0 auto" class="card stack" >
+    <div class="row" style="gap:16px;flex-wrap:nowrap"><span class="ic navy" style="width:60px;height:60px;border-radius:18px">${icon("exam", 30)}</span><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(26px,4vw,34px)">${t("exam_t")}</h1></div></div>
+    <p>${t("exam_p")}</p>
+    <div class="grid2" style="grid-template-columns:1fr 1fr;gap:12px"><div style="background:var(--sand);border-radius:16px;padding:16px"><p class="big">${n}</p><p class="small muted">${t("exam_q")}</p></div><div style="background:var(--sand);border-radius:16px;padding:16px"><p class="big">${EXAM.minutes}</p><p class="small muted">${t("exam_min")}</p></div></div>
     ${paid() ? "" : `<p class="note ${usedFree ? "demo" : "ok"}">${usedFree ? t("exam_free_used") : t("exam_free_note")}</p>`}
     ${usedFree ? `<a class="btn coral" href="#plans">${t("nav_plans")}</a>` : `<button class="btn coral" id="exam-go" ${n ? "" : "disabled"}>${t("exam_go")}</button>`}
   </section>`;
@@ -400,14 +513,15 @@ async function words() {
   const w = queue[0];
   S.word = w;
   return `<section style="max-width:520px;margin:0 auto" class="stack">
-    <h1 style="font-size:30px">${t("words_t")}</h1>
-    <div><div class="row" style="justify-content:space-between"><span class="muted">${t("known_n")}</span><b>${known} / ${list.length}</b></div><div class="bar"><i style="width:${list.length ? (known / list.length) * 100 : 0}%"></i></div></div>
-    ${w ? `<div class="card" style="text-align:center;padding:36px 20px;background:var(--navy);color:#fff">
-      <p class="ko" style="font-size:48px;font-weight:700">${esc(w.ko)}</p>
-      <p id="tr" style="font-size:22px;margin-top:10px;color:#DCE4F2" hidden>${esc(w[S.lang] || w.ru)}</p>
-      <button class="btn ghost" id="show" style="margin-top:16px;color:#fff;border-color:#fff">${t("show")}</button>
+    <div><span class="kicker">${t("nav_words")}</span><h1 style="font-size:clamp(28px,4vw,36px)">${t("words_t")}</h1></div>
+    <div><div class="row between" style="margin-bottom:6px"><span class="muted small">${t("known_n")}</span><b>${known} / ${list.length}</b></div><div class="bar"><i style="width:${list.length ? (known / list.length) * 100 : 0}%"></i></div></div>
+    ${w ? `<div class="card navy" style="text-align:center;padding:48px 22px 30px;position:relative;overflow:hidden;min-height:280px;display:grid;align-content:center;gap:6px">
+      <span style="position:absolute;left:18px;top:16px" class="tag" >${icon(topicIcon(S.topics.find((x) => x.id === w.topic) || {}), 14)} ${esc(tl(S.topics.find((x) => x.id === w.topic) || {}, "title") || "")}</span>
+      <p class="ko" style="font-size:clamp(48px,10vw,64px);font-weight:900;letter-spacing:.02em">${esc(w.ko)}</p>
+      <p id="tr" style="font-size:24px;color:var(--coral);font-weight:600" hidden>${esc(w[S.lang] || w.ru)}</p>
+      <button class="btn ghost" id="show" style="margin:14px auto 0;color:#fff;border-color:rgba(255,255,255,.5)">${t("show")}</button>
     </div>
-    <div class="row"><button class="btn ghost" id="rep" style="flex:1">${t("repeat")}</button><button class="btn" style="flex:1;background:var(--teal)" id="know">${t("know")}</button></div>`
+    <div class="row"><button class="btn ghost" id="rep" style="flex:1">${t("repeat")}</button><button class="btn teal" style="flex:1" id="know">${icon("check", 18)} ${t("know")}</button></div>`
     : `<p class="note ok">${t("words_done")}</p>`}
     ${paid() ? "" : `<p class="small muted">${t("words_lock")}</p>`}
   </section>`;
@@ -419,14 +533,92 @@ bind.words = () => {
   $("#rep").onclick = async () => { await S.api.setWordStatus(w.id, "repeat"); S.seen.add(w.id); render(); };
 };
 
+// ------------------------------------------------------------ Переводчик
+const TR_EX = { ko: ["안전모를 쓰세요", "창고가 어디예요?", "잠깐 쉬어도 될까요?"], ru: ["Где находится склад?", "Можно мне отдохнуть?", "Я не понимаю, повторите, пожалуйста"], uz: ["Ish qachon tugaydi?", "Men tushunmadim", "Ombor qayerda?"] };
+function speakKo(text) {
+  try {
+    const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith("ko"));
+    const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.85; if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch {}
+}
+async function translate() {
+  S.tr ||= { from: "ko", to: S.lang, text: "", res: null, err: "", busy: false };
+  try { S.trHist ||= JSON.parse(localStorage.getItem("eps-tr-hist") || "[]"); } catch { S.trHist ||= []; }
+  const T0 = S.tr, langOpt = (sel) => ["ko", "ru", "uz"].map((l) => `<option value="${l}" ${l === sel ? "selected" : ""}>${t("L_" + l)}</option>`).join("");
+  const r = T0.res, toKo = T0.to === "ko";
+  return `<style>
+  .trbox textarea{width:100%;min-height:130px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font:18px/1.5 "Noto Sans KR",Inter,sans-serif;color:var(--ink);background:#fff}
+  .trbox textarea:focus{border-color:var(--navy3);outline:none}
+  .langs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+  .langs select{padding:8px 8px;font-size:15px;font-weight:600;color:var(--navy)}
+  @media (max-width:820px){.trbox .row.between{padding-right:60px}}
+  .swap{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer}
+  .swap:hover{border-color:var(--navy)}
+  .trout{font-size:clamp(22px,4vw,30px);font-weight:700;color:var(--navy);line-height:1.35;overflow-wrap:anywhere}
+  .hist button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--sand);border:0;border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px}
+  .hist button:hover{background:var(--sand2)}
+  </style>
+  <section class="stack" style="max-width:760px;margin:0 auto">
+    <div class="row" style="gap:14px;flex-wrap:nowrap"><span class="ic coral" style="width:56px;height:56px;border-radius:16px">${icon("translate", 28)}</span><div><span class="kicker">${t("nav_tr")}</span><h1 style="font-size:clamp(26px,4vw,36px)">${t("tr_t")}</h1></div></div>
+    <p class="muted">${t("tr_p")}</p>
+    ${S.api?.mode === "demo" ? `<p class="note demo">${t("tr_demo")}</p>` : ""}
+    <form class="card trbox stack" id="trf" novalidate style="gap:14px">
+      <div class="langs"><select id="tr-from" aria-label="from">${langOpt(T0.from)}</select>
+        <button type="button" class="swap" id="tr-swap" aria-label="${t("tr_swap")}" title="${t("tr_swap")}">${icon("swap", 20)}</button>
+        <select id="tr-to" aria-label="to">${langOpt(T0.to)}</select></div>
+      <textarea id="tr-in" maxlength="${TR_MAX}" placeholder="${t("tr_ph")}" aria-label="${t("tr_ph")}">${esc(T0.text)}</textarea>
+      <div class="row between"><span class="small muted" id="tr-cnt">${T0.text.length} / ${TR_MAX}</span><button class="btn coral" id="tr-go" ${T0.busy ? "disabled" : ""}>${T0.busy ? t("tr_wait") : t("tr_go")} ${icon("arrow", 18)}</button></div>
+      <div class="row" style="gap:8px"><span class="small muted">${t("tr_ex")}:</span>${(TR_EX[T0.from] || []).map((x) => `<button type="button" class="chip" data-ex="${esc(x)}" style="border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px" ${T0.from === "ko" ? 'lang="ko"' : ""}>${esc(x)}</button>`).join("")}</div>
+    </form>
+    ${T0.err ? `<p class="note demo" role="alert">${esc(T0.err)}</p>` : ""}
+    ${r && (r.translation || r.demoMiss) ? `<div class="card navy stack" style="gap:12px" aria-live="polite">
+      <span class="kicker">${t("L_" + T0.to)}</span>
+      ${r.demoMiss ? `<p>${t("tr_miss")}</p>` : `<p class="trout ${toKo ? "ko" : ""}" style="color:#fff">${esc(r.translation)}</p>
+      ${r.pronunciation ? `<p style="color:#C9D6EE"><b style="color:var(--coral)">${t("tr_pron")}:</b> ${esc(r.pronunciation)}</p>` : ""}
+      ${r.note ? `<p class="small" style="color:#C9D6EE">${esc(r.note)}</p>` : ""}
+      <div class="row" style="gap:8px">${toKo || T0.from === "ko" ? `<button class="btn light" id="tr-say" style="min-height:42px">${icon("speaker", 18)} ${t("tr_listen")}</button>` : ""}<button class="btn ghost" id="tr-copy" style="min-height:42px;color:#fff;border-color:rgba(255,255,255,.45)">${icon("copy", 18)} ${t("tr_copy")}</button><span class="small" id="tr-msg" style="color:var(--coral)"></span></div>
+      ${S.api?.mode !== "demo" ? `<p class="small" style="color:#9DB0D3">${t("tr_ai")}</p>` : ""}`}
+    </div>` : ""}
+    ${S.trHist.length ? `<div class="card stack hist" style="gap:8px"><h3>${t("tr_hist")}</h3>${S.trHist.slice(0, 6).map((h, i) => `<button data-h="${i}"><span class="${h.from === "ko" ? "ko" : ""}">${esc(h.text)}</span><b class="${h.to === "ko" ? "ko" : ""}" style="color:var(--navy)">${esc(h.translation)}</b></button>`).join("")}</div>` : ""}
+  </section>`;
+}
+bind.translate = () => {
+  const T0 = S.tr, inp = $("#tr-in");
+  const sync = () => { T0.text = inp.value; T0.from = $("#tr-from").value; T0.to = $("#tr-to").value; };
+  inp.addEventListener("input", () => { $("#tr-cnt").textContent = `${inp.value.length} / ${TR_MAX}`; });
+  $("#tr-from").onchange = () => { sync(); if (T0.from === T0.to) T0.to = T0.from === "ko" ? S.lang : "ko"; T0.res = null; render(); };
+  $("#tr-to").onchange = () => { sync(); if (T0.from === T0.to) T0.from = T0.to === "ko" ? S.lang : "ko"; T0.res = null; render(); };
+  $("#tr-swap").onclick = () => { sync(); [T0.from, T0.to] = [T0.to, T0.from]; if (T0.res?.translation) { T0.text = T0.res.translation; T0.res = null; } render(); };
+  document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => { inp.value = b.dataset.ex; $("#trf").requestSubmit(); }));
+  document.querySelectorAll("[data-h]").forEach((b) => (b.onclick = () => { const h = S.trHist[+b.dataset.h]; Object.assign(T0, { from: h.from, to: h.to, text: h.text, res: { translation: h.translation, pronunciation: h.pronunciation || "", note: h.note || "" }, err: "" }); render(); }));
+  $("#tr-say")?.addEventListener("click", () => speakKo(T0.to === "ko" ? T0.res.translation : T0.text));
+  $("#tr-copy")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(T0.res.translation); $("#tr-msg").textContent = t("tr_copied"); } catch {} });
+  $("#trf").addEventListener("submit", async (e) => {
+    e.preventDefault(); sync();
+    T0.text = T0.text.trim().slice(0, TR_MAX); T0.err = "";
+    if (!T0.text) { T0.err = t("tr_empty"); return render(); }
+    if (T0.from === T0.to) { T0.err = t("tr_same"); return render(); }
+    T0.busy = true; T0.res = null; render();
+    try {
+      T0.res = await S.api.translate(T0.text, T0.from, T0.to);
+      if (T0.res.translation) {
+        S.trHist = [{ from: T0.from, to: T0.to, text: T0.text, ...T0.res }, ...S.trHist.filter((h) => !(h.text === T0.text && h.to === T0.to))].slice(0, 10);
+        try { localStorage.setItem("eps-tr-hist", JSON.stringify(S.trHist)); } catch {}
+      }
+    } catch (x) { console.error(x); T0.err = t("tr_err"); }
+    T0.busy = false; if ((location.hash || "").slice(1) === "translate") render();
+  });
+};
+
 // ------------------------------------------------------------ Э9 Тарифы
 async function plans() {
   const order = await S.api.getOrder();
   const cur = paid() ? `${t(S.plan.plan)} · ${t("until")} ${S.plan.until.toLocaleDateString("ru-RU")}` : t("free");
-  return `<section class="stack"><h1 style="font-size:30px">${t("plans_t")}</h1>
-    <div class="card row" style="justify-content:space-between"><span>${t("plans_cur")}: <b>${cur}</b></span>${paid() ? `<span class="tag teal">${t("order_active")}</span>` : ""}</div>
+  return `${TARIFF_CSS}<section class="stack"><div><span class="kicker">${t("nav_plans")}</span><h1 style="font-size:clamp(28px,4vw,36px)">${t("plans_t")}</h1></div>
+    <div class="card row between"><span class="row" style="gap:12px"><span class="ic teal">${icon("plans", 22)}</span><span>${t("plans_cur")}: <b>${cur}</b></span></span>${paid() ? `<span class="tag teal">${t("order_active")}</span>` : ""}</div>
     ${order && order.status === "pending" ? `<p class="note ok">${t("order_pending")}</p>` : ""}
-    <div class="grid3">${tariffCards(true)}</div>
+    <div class="grid3" style="padding-top:10px">${tariffCards(true)}</div>
     <p class="small muted">${t("pay_note")} ${t("honest")}</p></section>`;
 }
 bind.plans = () => document.querySelectorAll("[data-order]").forEach((b) => (b.onclick = async () => {
@@ -438,7 +630,7 @@ bind.plans = () => document.querySelectorAll("[data-order]").forEach((b) => (b.o
 // ------------------------------------------------------------ Э10 Профиль
 async function profile() {
   const p = S.profile || {};
-  return `<section style="max-width:480px;margin:0 auto" class="card"><h1 style="font-size:30px">${t("profile_t")}</h1>
+  return `<section style="max-width:520px;margin:0 auto" class="card"><div class="row" style="gap:14px"><span class="ic navy" style="width:56px;height:56px;border-radius:50%;font:800 22px Montserrat,sans-serif">${esc((p.name || "?")[0].toUpperCase())}</span><div><span class="kicker">${t("nav_profile")}</span><h1 style="font-size:28px">${esc(p.name || t("profile_t"))}</h1></div></div>
     <form id="pf" novalidate>
       <label for="p-name">${t("name")}</label><input id="p-name" value="${esc(p.name)}">
       <label for="p-phone">${t("phone")}</label><input id="p-phone" value="+${esc(p.phone)}" disabled>
