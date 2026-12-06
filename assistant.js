@@ -98,6 +98,7 @@ export async function runAssistantTests(api, lang, onRow) {
     } catch (e) { answer = "ОШИБКА: " + (e.message || e); }
     const row = { n: i + 1, q: item.q, expect: item.expect, answer: answer.trim() };
     rows.push(row); onRow?.(row);
+    if (i < TEST_QUESTIONS.length - 1) await new Promise((r) => setTimeout(r, 4000)); // пауза, чтобы не перегружать бесплатный лимит
   }
   return rows;
 }

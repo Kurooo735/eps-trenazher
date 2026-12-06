@@ -1,7 +1,9 @@
 // Слой данных EPS-Тренажёра.
 // Если в firebase-config.js заполнены настройки — работаем с Firebase (Auth + Firestore).
 // Если нет — включается ДЕМО-РЕЖИМ: всё хранится только в этом браузере (localStorage).
-import { firebaseConfig, appCheckSiteKey, aiModel } from "./firebase-config.js";
+import * as CFG from "./firebase-config.js";
+const { firebaseConfig, appCheckSiteKey, aiModel } = CFG;
+const aiFallbackModels = CFG.aiFallbackModels || ["gemini-3.5-flash-lite"];
 
 export const PRICES = { month: 99000, exam: 249000 }; // единственное место с ценами (совпадает с Excel)
 export const PLAN_DAYS = { month: 30, exam: 90 };
@@ -89,13 +91,30 @@ async function firebaseApi() {
     async createChat(systemInstruction) {
       const AI = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
       const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
-      const model = AI.getGenerativeModel(ai, { model: aiModel, systemInstruction, generationConfig: { maxOutputTokens: 500, temperature: 0.4 } });
-      const chat = model.startChat();
+      // Основная модель + запасная: если Google перегружен (429/503), повторяем и переключаемся.
+      const models = [aiModel, ...(aiFallbackModels || [])].filter(Boolean);
+      const chats = models.map((m) => AI.getGenerativeModel(ai, { model: m, systemInstruction, generationConfig: { maxOutputTokens: 500, temperature: 0.4 } }).startChat());
+      const busy = (e) => /429|503|overload|unavailable|RESOURCE_EXHAUSTED/i.test(String(e?.message || e));
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      let cur = 0;
       return {
         demo: false,
         async *send(text) {
-          const r = await chat.sendMessageStream(text);
-          for await (const chunk of r.stream) yield chunk.text();
+          let lastErr;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const idx = Math.min(cur + Math.floor(attempt / 2), chats.length - 1);
+            let gotText = false;
+            try {
+              const r = await chats[idx].sendMessageStream(text);
+              for await (const chunk of r.stream) { gotText = true; yield chunk.text(); }
+              cur = idx; return;
+            } catch (e) {
+              lastErr = e;
+              if (gotText || !busy(e)) throw e;          // ошибка не из-за перегрузки — показываем сразу
+              await wait([1500, 3000, 2000, 4000, 3000, 6000][attempt]);
+            }
+          }
+          throw lastErr;
         },
       };
     },
