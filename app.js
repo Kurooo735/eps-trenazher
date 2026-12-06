@@ -47,6 +47,11 @@ const T = {
     tr_hist: "Недавние переводы", tr_ex: "Примеры", tr_err: "Перевод сейчас недоступен. Попробуйте ещё раз через минуту.", tr_same: "Выберите разные языки.", tr_empty: "Введите текст для перевода.",
     tr_demo: "Демо-режим: переводятся только слова из словаря тренажёра (например: 안전모, каска, kaska).", tr_miss: "В демо-режиме этого слова нет. Полный перевод заработает после подключения Firebase AI Logic.",
     tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", tr_wait: "Перевожу…",
+    lvl: "Уровень", xp: "опыта", xp_to: "до уровня", streak: "дн. подряд", streak0: "Начните серию сегодня", road_t: "Дорога к 합격", road_p: "Тема пройдена, когда лучший результат — 80% и выше.",
+    badges_t: "Достижения", b_first: "Первый шаг", b_first_d: "Пройти первый тест", b_five: "Пять тестов", b_five_d: "Пройти 5 тестов", b_sharp: "Снайпер", b_sharp_d: "Результат 80% и выше",
+    b_exam: "Экзаменатор", b_exam_d: "Пройти пробный экзамен", b_streak3: "Три дня подряд", b_streak3_d: "Заниматься 3 дня подряд", b_words20: "Знаток слов", b_words20_d: "Выучить 20 слов",
+    res_great: "Отличный результат! Так держать.", res_good: "Хорошо! Ещё немного — и будет 80%.", res_low: "Ничего страшного — разберите ошибки и попробуйте снова.", xp_gain: "опыта получено",
+    game_t: "Учиться — как играть", game_p: "Опыт за каждый верный ответ, серия дней подряд и значки за достижения. Видно, как вы приближаетесь к 합격.",
     not_admin: "Этот раздел только для администратора.", empty: "Контента пока нет. Администратору: откройте «Админ» → «Импортировать стартовый контент».",
     chat_t: "Ассистент EPS-Тренажёра", chat_p: "Здесь появится чат с ИИ-ассистентом: он ответит про тарифы и подготовку (Этап 3 проекта).",
     min_s: "мин", sec_s: "сек",
@@ -93,6 +98,11 @@ const T = {
     tr_hist: "Oxirgi tarjimalar", tr_ex: "Misollar", tr_err: "Tarjima hozir ishlamayapti. Bir daqiqadan keyin qayta urinib ko‘ring.", tr_same: "Turli tillarni tanlang.", tr_empty: "Tarjima uchun matn kiriting.",
     tr_demo: "Demo rejim: faqat trenajyor lug‘atidagi so‘zlar tarjima qilinadi (masalan: 안전모, каска, kaska).", tr_miss: "Demo rejimda bu so‘z yo‘q. To‘liq tarjima Firebase AI Logic ulangandan keyin ishlaydi.",
     tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", tr_wait: "Tarjima qilinmoqda…",
+    lvl: "Daraja", xp: "tajriba", xp_to: "keyingi daraja", streak: "kun ketma-ket", streak0: "Bugun seriyani boshlang", road_t: "합격 sari yo‘l", road_p: "Eng yaxshi natija 80% va undan yuqori bo‘lsa, mavzu o‘tilgan hisoblanadi.",
+    badges_t: "Yutuqlar", b_first: "Birinchi qadam", b_first_d: "Birinchi testni topshirish", b_five: "Beshta test", b_five_d: "5 ta testni topshirish", b_sharp: "Mergan", b_sharp_d: "80% va undan yuqori natija",
+    b_exam: "Imtihonchi", b_exam_d: "Sinov imtihonini topshirish", b_streak3: "Uch kun ketma-ket", b_streak3_d: "3 kun ketma-ket shug‘ullanish", b_words20: "So‘z bilimdoni", b_words20_d: "20 ta so‘z o‘rganish",
+    res_great: "Ajoyib natija! Shunday davom eting.", res_good: "Yaxshi! Yana ozgina — va 80% bo‘ladi.", res_low: "Hechqisi yo‘q — xatolarni ko‘rib chiqing va yana urinib ko‘ring.", xp_gain: "tajriba olindi",
+    game_t: "O‘qish — o‘yindek", game_p: "Har bir to‘g‘ri javob uchun tajriba, ketma-ket kunlar seriyasi va yutuqlar uchun nishonlar. 합격ga qanchalik yaqinlashayotganingiz ko‘rinadi.",
     not_admin: "Bu bo‘lim faqat administrator uchun.", empty: "Hozircha kontent yo‘q. Administratorga: «Admin» → «Boshlang‘ich kontentni import qilish».",
     chat_t: "EPS-Trenajyor yordamchisi", chat_p: "Bu yerda sun’iy intellekt yordamchisi bilan chat paydo bo‘ladi: u tariflar va tayyorgarlik haqida javob beradi (loyihaning 3-bosqichi).",
     min_s: "daq", sec_s: "son",
@@ -133,12 +143,66 @@ const IC = {
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   cal: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  flame: '<path d="M12 22c4.4 0 7-3 7-6.8 0-3.6-2.5-6-4.2-8.2-.4 2.2-1.5 3.6-2.8 4.3C12.4 8 11 5 8.5 2.5 8.6 6.6 5 9.5 5 15.2 5 19 7.6 22 12 22z"/><path d="M12 22c-1.8 0-3-1.3-3-3 0-2 1.6-3 3-4.8 1.4 1.8 3 2.8 3 4.8 0 1.7-1.2 3-3 3z"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   translate: '<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 5.5 6.5M10.5 5c-.8 3.5-3.2 6.5-6 8"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
   speaker: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
 };
 const icon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ""}</svg>`;
+const LOOK = { t1: { c: "#E07A5F", bg: "#FCEDE8", ch: "안" }, t2: { c: "#3A5A98", bg: "#EAEFF8", ch: "공" }, t3: { c: "#2A9D8F", bg: "#E6F4F1", ch: "말" }, t4: { c: "#1F3864", bg: "#E4E9F3", ch: "듣" } };
+const look = (tp) => LOOK[tp?.id] || (tp?.section === "listening" ? LOOK.t4 : LOOK.t2);
+const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// Игровые показатели считаются из уже сохранённых результатов — новых полей в базе не нужно.
+function game(st, known) {
+  const xp = st.att.reduce((s, a) => s + (a.score || 0) * 10, 0) + known * 5;
+  const LV = 200, level = Math.floor(xp / LV) + 1, into = xp % LV;
+  const days = new Set(st.att.map((a) => dayKey(a.createdAt)));
+  let streak = 0; const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  const best = st.att.reduce((m, a) => Math.max(m, a.percent || 0), 0);
+  const badges = [["first", "check", st.att.length >= 1], ["five", "topics", st.att.length >= 5], ["sharp", "star", best >= 80],
+    ["exam", "exam", st.exams.length >= 1], ["streak3", "flame", streak >= 3], ["words20", "words", known >= 20]];
+  return { xp, level, into, LV, streak, badges };
+}
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"); c.width = innerWidth; c.height = innerHeight;
+  c.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:60"; document.body.appendChild(c);
+  const x = c.getContext("2d"), cols = ["#E07A5F", "#2A9D8F", "#1F3864", "#8FA8D6", "#F2C14E"];
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  let f = 0;
+  (function step() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of P) { p.vy += .42; p.x += p.vx; p.y += p.vy; p.r += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+    if (++f < 110) requestAnimationFrame(step); else c.remove();
+  })();
+}
+const ROAD_CSS = `<style>
+.road{list-style:none;margin:0;padding:0;display:flex;position:relative;gap:4px}
+.road::before{content:"";position:absolute;left:6%;right:6%;top:27px;border-top:3px dashed var(--sky)}
+.road li{flex:1;display:grid;justify-items:center;text-align:center;gap:6px;position:relative;font-size:13px;font-weight:600;color:var(--gray)}
+.road .dot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid var(--line);color:var(--gray);position:relative;z-index:1;transition:transform .2s}
+.road li:hover .dot{transform:scale(1.08)}
+.road .done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.road .cur .dot{border-color:var(--coral);color:var(--coral2);box-shadow:0 0 0 6px rgba(224,122,95,.18);animation:glow 1.8s ease-in-out infinite}
+.road .goal .dot{background:var(--navy);border-color:var(--navy);color:#fff;font:900 22px "Noto Sans KR",sans-serif}
+.road .done{color:var(--ink)}.road .pc{font:700 12px Montserrat,sans-serif;color:var(--teal)}.road .cur .pc{color:var(--coral2)}
+@media (max-width:640px){.road{flex-direction:column;gap:12px}.road::before{left:27px;right:auto;top:20px;bottom:20px;border-top:0;border-left:3px dashed var(--sky)}
+  .road li{grid-template-columns:auto 1fr auto;justify-items:start;text-align:left;align-items:center;gap:14px;font-size:15px}}
+</style>`;
+function road(st) {
+  const nodes = S.topics.map((tp) => {
+    const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
+    return { label: tl(tp, "title"), ic: topicIcon(tp), state: best === null ? "" : best >= 80 ? "done" : "cur", pc: best };
+  });
+  const eb = st.exams.reduce((m, a) => Math.max(m, a.percent || 0), -1);
+  nodes.push({ label: t("nav_exam"), ic: "exam", state: eb < 0 ? "" : eb >= 80 ? "done" : "cur", pc: eb < 0 ? null : eb });
+  return `${ROAD_CSS}<ol class="road">${nodes.map((n) => `<li class="${n.state}"><span class="dot">${icon(n.state === "done" ? "check" : n.ic, 24)}</span><span>${esc(n.label)}</span><span class="pc">${n.pc === null ? "" : n.pc + "%"}</span></li>`).join("")}<li class="goal"><span class="dot">합</span><span style="color:var(--navy)">합격</span><span class="pc"></span></li></ol>`;
+}
 const topicIcon = (tp) => IC[tp.id] ? tp.id : tp.section === "listening" ? "t4" : "t1";
 const ring = (pct, size = 64, color = "var(--teal)", label = "", track = "var(--sand2)", text = "var(--navy)") => {
   const r = 15.5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct || 0));
@@ -214,12 +278,16 @@ async function home() {
   .mock .o.ok{border-color:var(--teal);background:var(--tealbg)}.mock .o.ok i{background:var(--teal);color:#fff}
   .float{position:absolute;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 12px 28px -10px rgba(0,0,0,.5);font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
   .float.a{left:-30px;bottom:14%}.float.b{right:-16px;top:-16px;background:var(--coral);color:#fff}
-  .why .card{display:grid;gap:12px}
+  .why .card{display:grid;gap:12px;transition:transform .2s}.why .card:hover{transform:translateY(-4px)}
+  .tiles span{position:absolute;color:rgba(255,255,255,.08);font-weight:900;animation:floaty 6s ease-in-out infinite}
+  .game{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
+  .gstat{display:flex;gap:12px;flex-wrap:wrap}.gstat>div{flex:1;min-width:110px;border-radius:18px;padding:14px;display:grid;gap:4px}
+  @media (max-width:760px){.game{grid-template-columns:1fr}}
   .stat{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
   .stat .num{font:800 clamp(56px,10vw,88px)/1 Montserrat,sans-serif;color:var(--coral)}
   @media (max-width:760px){.hero .in{grid-template-columns:1fr}.mock{margin-top:18px}.float.a{left:-6px}.float.b{right:-2px}.stat{grid-template-columns:1fr;gap:6px}}
   </style>${TARIFF_CSS}
-  <section class="hero bleed"><div class="in">
+  <section class="hero bleed"><div class="tiles" aria-hidden="true">${tiles.map((ch, i) => `<span class="ko" style="left:${(i * 37) % 95}%;top:${(i * 53) % 85}%;animation-delay:${(i % 6) * .7}s;font-size:${22 + (i % 4) * 10}px">${ch}</span>`).join("")}</div><div class="in">
     <div class="stack" style="gap:22px">
       <span class="tag" style="background:rgba(255,255,255,.12);color:#fff;justify-self:start">EPS-TOPIK · E-9</span>
       <h1>${t("hero_t").replace("합격", '<span class="ko">합격</span>')}</h1>
@@ -244,6 +312,11 @@ async function home() {
   <section class="stack" style="gap:34px;margin-top:34px">
     <div class="card stat"><span class="num">29%</span><div><p style="font-size:18px;font-weight:600">${t("fact")}</p><p class="small muted" style="margin-top:6px">${t("fact_src")}</p></div></div>
     <div class="grid3 why">${[["topics", "b1t", "b1p", "navy"], ["t1", "b2t", "b2p", "coral"], ["chart", "b3t", "b3p", "teal"]].map(([ic, a, b, c]) => `<div class="card"><span class="ic ${c}">${icon(ic, 24)}</span><h3>${t(a)}</h3><p class="muted">${t(b)}</p></div>`).join("")}</div>
+    <div class="card game">
+      <div class="stack" style="gap:12px"><span class="kicker">${t("game_t")}</span><h2>${t("road_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</h2><p class="muted">${t("game_p")}</p>
+        <div class="gstat"><div style="background:var(--coralbg)"><span style="color:var(--coral2)">${icon("flame", 26)}</span><b class="mont" style="color:var(--navy)">7 ${t("streak")}</b></div><div style="background:var(--navybg)"><span style="color:var(--navy)">${icon("star", 26)}</span><b class="mont" style="color:var(--navy)">${t("lvl")} 3</b></div><div style="background:var(--tealbg)"><span style="color:var(--teal)">${icon("check", 26)}</span><b class="mont" style="color:var(--navy)">${t("badges_t")}</b></div></div></div>
+      <div>${road({ byTopic: { t1: [92], t2: [64] }, exams: [] })}</div>
+    </div>
     <div class="stack"><span class="kicker">${t("plans_t")}</span><div class="grid3" style="padding-top:8px">${tariffCards(false)}</div><p class="small muted">${t("honest")}</p></div>
   </section>`;
 }
@@ -310,38 +383,58 @@ async function stats() {
 // ------------------------------------------------------------ Э3 Кабинет
 async function cabinet() {
   const st = await stats();
+  const prog = await S.api.getWordProgress().catch(() => ({}));
+  const known = Object.values(prog).filter((v) => v === "known").length;
+  const g = game(st, known);
   const name = esc(S.profile?.name || "");
   let dnum = null;
   if (S.profile?.examDate) {
     const d = Math.ceil((new Date(S.profile.examDate + "T00:00") - new Date(todayStr() + "T00:00")) / 864e5);
     if (d >= 0) dnum = d;
   }
-  const topicRows = S.topics.map((tp) => {
-    const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : 0;
-    return `<div class="row" style="gap:12px;flex-wrap:nowrap"><span class="ic navy" style="width:40px;height:40px;border-radius:12px">${icon(topicIcon(tp), 20)}</span>
-      <div style="flex:1"><div class="row between" style="margin-bottom:6px"><span style="font-weight:600;font-size:15px">${esc(tl(tp, "title"))}</span><b class="small">${v ? best + "%" : "—"}</b></div><div class="bar ${best < 60 ? "low" : ""}"><i style="width:${best}%"></i></div></div></div>`;
-  }).join("");
-  return `<section class="stack">
-    <div class="card navy" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:center;padding:26px">
-      <div class="stack" style="gap:8px"><span class="kicker">${t("nav_cab")}</span><h1 style="font-size:clamp(26px,4vw,36px)">${t("hello")}, ${name}!</h1>
-      <p style="color:#C9D6EE">${t("hero_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</p></div>
-      ${dnum !== null ? `<div style="text-align:center"><span class="tag coral" style="font:800 20px Montserrat,sans-serif;padding:10px 16px;border-radius:16px">D-${dnum}</span><p class="small" style="color:#C9D6EE;margin-top:6px">${t("days_left")}</p></div>` : `<a class="btn light" href="#profile" style="min-height:44px">${icon("cal", 18)} ${t("exam_date")}</a>`}
+  return `<style>
+  .hero2{background:var(--navy);color:#fff;border-radius:24px;padding:26px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;position:relative;overflow:hidden;box-shadow:var(--sh)}
+  .hero2::after{content:"합격";position:absolute;right:-10px;bottom:-46px;font:900 150px/1 "Noto Sans KR",sans-serif;color:rgba(255,255,255,.05);pointer-events:none}
+  .ava{width:64px;height:64px;border-radius:20px;background:var(--coral);display:grid;place-items:center;font:800 28px Montserrat,sans-serif;color:#fff;flex:none;transform:rotate(-4deg)}
+  .xpbar{height:12px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#F2C14E);border-radius:9px}
+  .chips2{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .chip2{background:rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;display:grid;justify-items:center;min-width:92px}
+  .chip2 b{font:800 26px/1 Montserrat,sans-serif}.chip2 span{font-size:12px;color:#C9D6EE;margin-top:4px;text-align:center}
+  .flame{color:#F2C14E;animation:floaty 2.4s ease-in-out infinite}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .badge{border-radius:18px;padding:14px 10px;text-align:center;display:grid;justify-items:center;gap:6px;background:var(--sand);color:var(--gray);font-size:13px}
+  .badge .bi{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px dashed var(--line)}
+  .badge.on{background:linear-gradient(160deg,#fff,var(--coralbg));color:var(--ink)}.badge.on .bi{background:var(--coral);border:0;color:#fff;box-shadow:0 8px 16px -8px rgba(224,122,95,.9)}
+  .badge b{font:700 13px Montserrat,sans-serif;color:inherit}
+  @media (max-width:700px){.hero2{grid-template-columns:1fr}}
+  </style>
+  <section class="stack">
+    <div class="hero2">
+      <div class="stack" style="gap:12px;position:relative;z-index:1">
+        <div class="row" style="gap:14px;flex-wrap:nowrap"><span class="ava">${esc((S.profile?.name || "?")[0].toUpperCase())}</span>
+          <div><h1 style="font-size:clamp(24px,4vw,34px);color:#fff">${t("hello")}, ${name}!</h1><span class="tag" style="background:rgba(255,255,255,.14);color:#fff;margin-top:6px">${icon("star", 14)} ${t("lvl")} ${g.level}</span></div></div>
+        <div><div class="row between small" style="color:#C9D6EE;margin-bottom:6px"><span><b style="color:#fff">${g.into}</b> / ${g.LV} ${t("xp")}</span><span>${t("xp_to")} ${g.level + 1}</span></div><div class="xpbar"><i style="width:${(g.into / g.LV) * 100}%"></i></div></div>
+      </div>
+      <div class="chips2">
+        <div class="chip2"><span class="flame">${icon("flame", 30)}</span><b>${g.streak}</b><span>${g.streak ? t("streak") : t("streak0")}</span></div>
+        ${dnum !== null ? `<div class="chip2" style="background:var(--coral)"><span style="color:#fff">${icon("cal", 26)}</span><b>D-${dnum}</b><span style="color:#fff">${t("days_left")}</span></div>` : `<a class="chip2" href="#profile" style="text-decoration:none;color:#fff"><span style="color:#fff">${icon("cal", 26)}</span><b style="font-size:18px">D-?</b><span>${t("exam_date")}</span></a>`}
+      </div>
     </div>
-    ${dnum !== null ? "" : `<p class="note ok">${t("set_date")}</p>`}
+    <div class="card stack" style="gap:16px"><div class="row between"><h3 class="ko-mix">${t("road_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</h3><span class="small muted">${t("road_p")}</span></div>${road(st)}</div>
     <div class="grid2">
-      <div class="card" style="display:grid;gap:14px;background:linear-gradient(135deg,#fff 60%,var(--coralbg))">
+      <div class="card" style="display:grid;gap:14px;background:linear-gradient(135deg,#fff 55%,var(--coralbg))">
         <div class="row" style="gap:14px"><span class="ic coral">${icon("bolt", 24)}</span><div><span class="kicker">${t("daily_t")}</span><p class="mont" style="font-weight:700;font-size:20px;color:var(--navy)">${DAILY} ${t("daily_p")}</p></div></div>
+        <p class="small muted">+${DAILY * 10} ${t("xp")}</p>
         <button class="btn coral block" id="daily">${t("daily_go")} ${icon("arrow", 18)}</button>
       </div>
       <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center">
         ${ring(st.avg, 96, st.avg >= 60 ? "var(--teal)" : "var(--coral)", st.att.length ? "" : "—")}
-        <div class="stack" style="gap:6px"><h3>${t("stat_t")}</h3><p><span class="big">${st.att.length}</span> <span class="muted small">${t("tests_done")}</span></p><p class="small muted">${t("avg")}: <b style="color:var(--ink)">${st.att.length ? st.avg + "%" : "—"}</b></p></div>
+        <div class="stack" style="gap:6px"><h3>${t("stat_t")}</h3><p><span class="big">${st.att.length}</span> <span class="muted small">${t("tests_done")}</span></p><p class="small muted">${t("avg")}: <b style="color:var(--ink)">${st.att.length ? st.avg + "%" : "—"}</b> · ${t("known_n")}: <b style="color:var(--ink)">${known}</b></p></div>
       </div>
     </div>
-    <div class="grid2">
-      <div class="card stack" style="gap:16px"><h3>${t("topics_t")}</h3>${topicRows}</div>
-      <div class="card"><h3>${t("last_exams")}</h3>${st.exams.length ? `<div class="stack" style="gap:10px;margin-top:14px">${st.exams.slice(0, 5).map((a) => `<div class="row between" style="padding:10px 12px;background:var(--sand);border-radius:12px"><span class="muted small">${new Date(a.createdAt).toLocaleDateString("ru-RU")}</span><b>${a.score}/${a.total} · <span style="color:${a.percent >= 60 ? "var(--teal)" : "var(--coral)"}">${a.percent}%</span></b></div>`).join("")}</div>` : `<div style="text-align:center;padding:20px 0"><span class="ic navy" style="margin:0 auto 10px">${icon("exam", 24)}</span><p class="muted">${t("no_data")}</p><a class="btn ghost" style="margin-top:12px" href="#exam">${t("nav_exam")}</a></div>`}</div>
-    </div>
+    <div class="card stack" style="gap:14px"><h3>${t("badges_t")} <span class="muted small">${g.badges.filter((b) => b[2]).length} / ${g.badges.length}</span></h3>
+      <div class="badges">${g.badges.map(([k, ic, on]) => `<div class="badge ${on ? "on" : ""}"><span class="bi">${icon(on ? ic : "lock", 24)}</span><b>${t("b_" + k)}</b><span class="small" style="font-size:12px">${t("b_" + k + "_d")}</span></div>`).join("")}</div></div>
+    <div class="card"><h3>${t("last_exams")}</h3>${st.exams.length ? `<div class="stack" style="gap:10px;margin-top:14px">${st.exams.slice(0, 5).map((a) => `<div class="row between" style="padding:10px 12px;background:var(--sand);border-radius:12px"><span class="muted small">${new Date(a.createdAt).toLocaleDateString("ru-RU")}</span><b>${a.score}/${a.total} · <span style="color:${a.percent >= 60 ? "var(--teal)" : "var(--coral)"}">${a.percent}%</span></b></div>`).join("")}</div>` : `<div style="text-align:center;padding:20px 0"><span class="ic navy" style="margin:0 auto 10px">${icon("exam", 24)}</span><p class="muted">${t("no_data")}</p><a class="btn ghost" style="margin-top:12px" href="#exam">${t("nav_exam")}</a></div>`}</div>
   </section>`;
 }
 
@@ -358,15 +451,28 @@ async function topics() {
   if (!S.topics.length) return `<p class="note demo">${t("empty")}</p>`;
   const st = await stats();
   const all = await S.api.listQuestions({ paid: paid() });
-  return `<section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div><div class="grid2">${S.topics.map((tp) => {
+  return `<style>
+  .tcard{background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+  .tcard:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(31,56,100,.45)}
+  .tcard .band{position:relative;height:118px;display:flex;align-items:flex-end;justify-content:space-between;padding:16px 18px;overflow:hidden;color:#fff}
+  .tcard .band .wm{position:absolute;right:-6px;top:-26px;font:900 130px/1 "Noto Sans KR",sans-serif;color:rgba(255,255,255,.18)}
+  .tcard .band .bigic{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;position:relative}
+  .tcard .body{padding:18px;display:grid;gap:12px;flex:1}
+  .tcard.off .band{filter:grayscale(.6) opacity(.75)}
+  </style>
+  <section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div><div class="grid2">${S.topics.map((tp) => {
     const n = all.filter((q) => q.topic === tp.id).length; const open = n > 0;
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
-    const lis = tp.section === "listening";
-    return `<div class="card" style="display:grid;gap:16px;${open ? "" : "background:#FBFAF7"}">
-      <div class="row" style="gap:14px;flex-wrap:nowrap"><span class="ic ${lis ? "coral" : "navy"}" style="width:56px;height:56px;border-radius:16px">${icon(topicIcon(tp), 28)}</span>
-        <div style="flex:1"><div class="row" style="gap:6px;margin-bottom:4px"><span class="tag ${lis ? "coral" : "teal"}">${t(tp.section)}</span>${tp.free ? `<span class="tag gray">${t("free")}</span>` : ""}</div><h3>${esc(tl(tp, "title"))}</h3></div>
-        ${best !== null ? ring(best, 58, best >= 60 ? "var(--teal)" : "var(--coral)") : ""}</div>
-      ${open ? `<button class="btn block" data-topic="${esc(tp.id)}">${icon("play", 16)} ${n} ${t("q_count")}</button>` : `<button class="btn ghost block" data-locked="1">${icon("lock", 18)} ${t("locked")}</button>`}
+    const L = look(tp);
+    return `<div class="tcard ${open ? "" : "off"}">
+      <div class="band" style="background:linear-gradient(135deg,${L.c},${L.c}CC)"><span class="wm ko">${L.ch}</span><span class="bigic">${icon(topicIcon(tp), 32)}</span>
+        ${best !== null ? `<span class="tag" style="background:#fff;color:${L.c};position:relative">${best >= 80 ? icon("check", 14) : ""} ${best}%</span>` : `<span class="tag" style="background:rgba(255,255,255,.22);color:#fff;position:relative">${n} ${t("q_count")}</span>`}</div>
+      <div class="body">
+        <div class="row" style="gap:6px"><span class="tag" style="background:${L.bg};color:${L.c}">${t(tp.section)}</span>${tp.free ? `<span class="tag gray">${t("free")}</span>` : ""}</div>
+        <h3>${esc(tl(tp, "title"))}</h3>
+        <div class="bar"><i style="width:${best || 0}%;background:${L.c}"></i></div>
+        ${open ? `<button class="btn block" style="background:${L.c}" data-topic="${esc(tp.id)}">${icon("play", 16)} ${t("daily_go")}</button>` : `<button class="btn ghost block" data-locked="1">${icon("lock", 18)} ${t("locked")}</button>`}
+      </div>
     </div>`; }).join("")}</div></section>`;
 }
 
@@ -425,7 +531,7 @@ async function quizView() {
       ${q.audio ? `<button class="btn ghost" id="play" style="margin:12px 0 0">${icon("t4", 20)} ${t("listen")}</button><p class="note demo small" id="voice-note" hidden style="margin-top:10px">${t("no_voice")} <span class="ko">${esc(q.audio)}</span></p>` : ""}
       <p class="ko" style="font-size:clamp(20px,3vw,24px);font-weight:700;margin:14px 0 8px;color:var(--navy);line-height:1.4">${esc(q.ko)}</p>
       ${opts}
-      ${reveal ? `<div class="note ${chosen === q.correct ? "ok" : "demo"}" style="margin-top:12px;font-size:15px"><b style="color:${chosen === q.correct ? "var(--teal)" : "var(--coral2)"}">${chosen === q.correct ? t("correct") : t("wrong") + " " + t("answer_is") + " " + esc(q.opts[q.correct])}</b><br>${esc(tl(q, "ex"))}</div>` : ""}
+      ${reveal ? `<div class="note ${chosen === q.correct ? "ok" : "demo"}" style="margin-top:12px;font-size:15px"><b style="color:${chosen === q.correct ? "var(--teal)" : "var(--coral2)"}">${chosen === q.correct ? t("correct") + ` <span class="xpchip">+10 ${t("xp")}</span>` : t("wrong") + " " + t("answer_is") + " " + esc(q.opts[q.correct])}</b><br>${esc(tl(q, "ex"))}</div>` : ""}
     </div>
     <div class="row between">
       ${exam && Q.i > 0 ? `<button class="btn ghost" id="prev">${t("prev")}</button>` : "<span></span>"}
@@ -467,7 +573,9 @@ async function resultView() {
     ${Q.timeUp ? `<p class="note demo">${t("time_up")}</p>` : ""}
     <div class="card navy" style="display:grid;justify-items:center;gap:10px;text-align:center;padding:30px">
       <span class="kicker">${t("result_t")} · ${esc(Q.title)}</span>
-      ${ring(Q.percent, 150, Q.percent >= 60 ? "var(--teal)" : "var(--coral)", "", "rgba(255,255,255,.14)", "#fff")}
+      <div class="pop">${ring(Q.percent, 150, Q.percent >= 60 ? "var(--teal)" : "var(--coral)", "", "rgba(255,255,255,.14)", "#fff")}</div>
+      <p class="mont" style="font-weight:700;font-size:20px;color:#fff">${Q.percent >= 80 ? t("res_great") : Q.percent >= 60 ? t("res_good") : t("res_low")}</p>
+      <span class="xpchip" style="font-size:16px;padding:8px 14px">${icon("star", 16)} +${Q.score * 10} ${t("xp_gain")}</span>
       <div class="row" style="gap:10px;justify-content:center"><span class="tag teal">${icon("check", 14)} ${t("right_n")}: ${Q.score}</span><span class="tag" style="background:var(--coralbg);color:var(--coral2)">${t("wrong_n")}: ${wrong.length}</span></div>
     </div>
     ${wrong.length ? `<div class="card stack" style="gap:0">${wrong.map((q, i) => `<div style="padding:14px 0;${i ? "border-top:1px solid var(--line)" : ""}"><p class="ko" style="font-weight:700;color:var(--navy)">${esc(q.ko)}</p><p class="small" style="margin-top:4px">${t("answer_is")} <b class="ko" style="color:var(--teal)">${esc(q.opts[q.correct])}</b></p><p class="small muted" style="margin-top:4px">${esc(tl(q, "ex"))}</p></div>`).join("")}</div>` : ""}
@@ -476,6 +584,7 @@ async function resultView() {
 }
 function bindResult() {
   const Q = S.quiz;
+  if (Q.percent >= 80 && !Q.party) { Q.party = true; setTimeout(confetti, 150); }
   $("#retry")?.addEventListener("click", () => startQuiz({ type: Q.type === "exam" ? "daily" : Q.type, topic: Q.topic, qs: Q.qs.filter((q, i) => Q.answers[i] !== q.correct), title: Q.title }));
   $("#again").onclick = () => startQuiz({ type: Q.type, topic: Q.topic, qs: shuffle(Q.qs), title: Q.title });
 }
