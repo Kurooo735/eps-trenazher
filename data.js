@@ -93,8 +93,11 @@ async function firebaseApi() {
       const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
       // Основная модель + запасная: если Google перегружен (429/503), повторяем и переключаемся.
       const models = [aiModel, ...(aiFallbackModels || [])].filter(Boolean);
-      const chats = models.map((m) => AI.getGenerativeModel(ai, { model: m, systemInstruction, generationConfig: { maxOutputTokens: 500, temperature: 0.4 } }).startChat());
-      const busy = (e) => /429|503|overload|unavailable|RESOURCE_EXHAUSTED/i.test(String(e?.message || e));
+      const chats = models.map((m) => AI.getGenerativeModel(ai,
+        { model: m, systemInstruction, generationConfig: { maxOutputTokens: 500, temperature: 0.4 } },
+        { timeout: 60000 }).startChat());
+      // Временные сбои Google: перегрузка, обрыв потока, таймаут, сеть. На них — повтор и переключение модели.
+      const temporary = (e) => /429|500|502|503|504|overload|unavailable|RESOURCE_EXHAUSTED|parse|timeout|timed out|fetch-error|network/i.test(String(e?.code || "") + " " + String(e?.message || e));
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       let cur = 0;
       return {
@@ -103,14 +106,16 @@ async function firebaseApi() {
           let lastErr;
           for (let attempt = 0; attempt < 6; attempt++) {
             const idx = Math.min(cur + Math.floor(attempt / 2), chats.length - 1);
-            let gotText = false;
             try {
-              const r = await chats[idx].sendMessageStream(text);
-              for await (const chunk of r.stream) { gotText = true; yield chunk.text(); }
-              cur = idx; return;
+              // Ответ целиком (без потока): надёжнее на нестабильной связи.
+              const r = await chats[idx].sendMessage(text);
+              const out = r.response.text();
+              if (!out) throw new Error("empty response");
+              cur = idx; yield out; return;
             } catch (e) {
               lastErr = e;
-              if (gotText || !busy(e)) throw e;          // ошибка не из-за перегрузки — показываем сразу
+              console.warn(`Попытка ${attempt + 1} (${models[idx]}):`, e?.message || e);
+              if (!temporary(e) && !/empty response/.test(String(e?.message))) throw e;
               await wait([1500, 3000, 2000, 4000, 3000, 6000][attempt]);
             }
           }

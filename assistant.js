@@ -92,10 +92,17 @@ export async function runAssistantTests(api, lang, onRow) {
   const rows = [];
   for (const [i, item] of TEST_QUESTIONS.entries()) {
     let answer = "";
-    try {
-      const chat = await api.createChat(buildSystemPrompt({ lang, name: "Тест", plan: "free" }));
-      for await (const p of chat.send(item.q)) answer += p;
-    } catch (e) { answer = "ОШИБКА: " + (e.message || e); }
+    for (let round = 0; round < 2; round++) {   // если все попытки не удались — ещё один заход через 10 секунд
+      answer = "";
+      try {
+        const chat = await api.createChat(buildSystemPrompt({ lang, name: "Тест", plan: "free" }));
+        for await (const p of chat.send(item.q)) answer += p;
+        break;
+      } catch (e) {
+        answer = "ОШИБКА: " + (e.message || e);
+        if (round === 0) await new Promise((r) => setTimeout(r, 10000));
+      }
+    }
     const row = { n: i + 1, q: item.q, expect: item.expect, answer: answer.trim() };
     rows.push(row); onRow?.(row);
     if (i < TEST_QUESTIONS.length - 1) await new Promise((r) => setTimeout(r, 4000)); // пауза, чтобы не перегружать бесплатный лимит
