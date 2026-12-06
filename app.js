@@ -46,7 +46,8 @@ const T = {
     tr_ph: "Введите слово или фразу…", tr_go: "Перевести", tr_swap: "Поменять языки", tr_pron: "Произношение", tr_copy: "Копировать", tr_copied: "Скопировано", tr_listen: "Озвучить",
     tr_hist: "Недавние переводы", tr_ex: "Примеры", tr_err: "Перевод сейчас недоступен. Попробуйте ещё раз через минуту.", tr_same: "Выберите разные языки.", tr_empty: "Введите текст для перевода.",
     tr_demo: "Демо-режим: переводятся только слова из словаря тренажёра (например: 안전모, каска, kaska).", tr_miss: "В демо-режиме этого слова нет. Полный перевод заработает после подключения Firebase AI Logic.",
-    tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", tr_wait: "Перевожу…",
+    tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", speaking: "Звучит…",
+    no_ko_voice: "На устройстве не найден корейский голос. Как добавить: Windows — Параметры → Время и язык → Речь → Добавить голоса → Корейский; Android — Настройки → Синтез речи → Google → Установить голосовые данные → Корейский; iPhone — Настройки → Универсальный доступ → Устный контент → Голоса → Корейский. Затем перезапустите браузер. В Google Chrome на компьютере корейский голос обычно уже есть.", tr_wait: "Перевожу…",
     lvl: "Уровень", xp: "опыта", xp_to: "до уровня", streak: "дн. подряд", streak0: "Начните серию сегодня", road_t: "Дорога к 합격", road_p: "Тема пройдена, когда лучший результат — 80% и выше.",
     badges_t: "Достижения", b_first: "Первый шаг", b_first_d: "Пройти первый тест", b_five: "Пять тестов", b_five_d: "Пройти 5 тестов", b_sharp: "Снайпер", b_sharp_d: "Результат 80% и выше",
     b_exam: "Экзаменатор", b_exam_d: "Пройти пробный экзамен", b_streak3: "Три дня подряд", b_streak3_d: "Заниматься 3 дня подряд", b_words20: "Знаток слов", b_words20_d: "Выучить 20 слов",
@@ -97,7 +98,8 @@ const T = {
     tr_ph: "So‘z yoki ibora kiriting…", tr_go: "Tarjima qilish", tr_swap: "Tillarni almashtirish", tr_pron: "Talaffuz", tr_copy: "Nusxalash", tr_copied: "Nusxalandi", tr_listen: "Tinglash",
     tr_hist: "Oxirgi tarjimalar", tr_ex: "Misollar", tr_err: "Tarjima hozir ishlamayapti. Bir daqiqadan keyin qayta urinib ko‘ring.", tr_same: "Turli tillarni tanlang.", tr_empty: "Tarjima uchun matn kiriting.",
     tr_demo: "Demo rejim: faqat trenajyor lug‘atidagi so‘zlar tarjima qilinadi (masalan: 안전모, каска, kaska).", tr_miss: "Demo rejimda bu so‘z yo‘q. To‘liq tarjima Firebase AI Logic ulangandan keyin ishlaydi.",
-    tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", tr_wait: "Tarjima qilinmoqda…",
+    tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", speaking: "Eshitilmoqda…",
+    no_ko_voice: "Qurilmada koreys ovozi topilmadi. Qo‘shish: Windows — Sozlamalar → Vaqt va til → Nutq → Ovoz qo‘shish → Koreys; Android — Sozlamalar → Nutq sintezi → Google → Ovoz ma’lumotlarini o‘rnatish → Koreys; iPhone — Sozlamalar → Universal kirish → Og‘zaki kontent → Ovozlar → Koreys. Keyin brauzerni qayta ishga tushiring. Kompyuterdagi Google Chrome’da koreys ovozi odatda bor.", tr_wait: "Tarjima qilinmoqda…",
     lvl: "Daraja", xp: "tajriba", xp_to: "keyingi daraja", streak: "kun ketma-ket", streak0: "Bugun seriyani boshlang", road_t: "합격 sari yo‘l", road_p: "Eng yaxshi natija 80% va undan yuqori bo‘lsa, mavzu o‘tilgan hisoblanadi.",
     badges_t: "Yutuqlar", b_first: "Birinchi qadam", b_first_d: "Birinchi testni topshirish", b_five: "Beshta test", b_five_d: "5 ta testni topshirish", b_sharp: "Mergan", b_sharp_d: "80% va undan yuqori natija",
     b_exam: "Imtihonchi", b_exam_d: "Sinov imtihonini topshirish", b_streak3: "Uch kun ketma-ket", b_streak3_d: "3 kun ketma-ket shug‘ullanish", b_words20: "So‘z bilimdoni", b_words20_d: "20 ta so‘z o‘rganish",
@@ -492,14 +494,38 @@ function startQuiz({ type, topic = null, qs, title }) {
     deadline: type === "exam" ? Date.now() + EXAM.minutes * 60e3 : null };
   go("quiz");
 }
-function speak(text) {
-  const box = $("#voice-note");
-  if (!("speechSynthesis" in window)) { box.hidden = false; return; }
-  const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith("ko"));
-  const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.85; if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
-  setTimeout(() => { if (!v && !speechSynthesis.getVoices().some((x) => x.lang?.toLowerCase().startsWith("ko"))) box.hidden = false; }, 400);
+// ---- Озвучка корейского: ждём загрузки голосов, ищем корейский, обходим известные ошибки Chrome.
+function koVoices() {
+  return new Promise((res) => {
+    if (!("speechSynthesis" in window)) return res([]);
+    const pick = () => speechSynthesis.getVoices().filter((v) => /^ko/i.test(v.lang) || /korean|한국/i.test(v.name));
+    let list = pick(); if (list.length) return res(list);
+    let done = false;
+    const fin = () => { if (!done) { done = true; res(pick()); } };
+    speechSynthesis.addEventListener?.("voiceschanged", fin, { once: true });
+    setTimeout(fin, 1500);
+  });
 }
+async function sayKo(text, btn, noteEl) {
+  if (!("speechSynthesis" in window)) { if (noteEl) noteEl.hidden = false; return; }
+  const voices = await koVoices();
+  if (!voices.length) { if (noteEl) noteEl.hidden = false; return; }
+  const v = voices.find((x) => /google/i.test(x.name)) || voices.find((x) => x.localService) || voices[0];
+  const old = btn?.innerHTML;
+  speechSynthesis.cancel();
+  await new Promise((r) => setTimeout(r, 120)); // Chrome молчит, если говорить сразу после cancel()
+  // Chrome обрывает длинные фразы — читаем по предложениям
+  const parts = String(text).split(/(?<=[.!?。])\s+/).filter(Boolean);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p); u.voice = v; u.lang = v.lang || "ko-KR"; u.rate = 0.85;
+    if (i === 0 && btn) u.onstart = () => { btn.innerHTML = old.replace(/<span class="lbl">.*?<\/span>/, `<span class="lbl">${t("speaking")}</span>`); };
+    if (i === parts.length - 1 && btn) u.onend = u.onerror = () => { btn.innerHTML = old; };
+    if (noteEl) u.onerror = () => { noteEl.hidden = false; if (btn) btn.innerHTML = old; };
+    speechSynthesis.speak(u);
+  });
+  speechSynthesis.resume();
+}
+function speak(text) { sayKo(text, $("#play"), $("#voice-note")); }
 async function quizView() {
   const Q = S.quiz;
   if (Q.done) return resultView();
@@ -528,7 +554,7 @@ async function quizView() {
     <div class="segs" aria-hidden="true">${segs}</div>
     <div class="card" style="padding:26px">
       <p class="kicker" style="color:var(--gray)">${t("question")} ${Q.i + 1} ${t("of")} ${Q.qs.length}</p>
-      ${q.audio ? `<button class="btn ghost" id="play" style="margin:12px 0 0">${icon("t4", 20)} ${t("listen")}</button><p class="note demo small" id="voice-note" hidden style="margin-top:10px">${t("no_voice")} <span class="ko">${esc(q.audio)}</span></p>` : ""}
+      ${q.audio ? `<button class="btn ghost" id="play" style="margin:12px 0 0">${icon("t4", 20)} <span class="lbl">${t("listen")}</span></button><div class="note demo small" id="voice-note" hidden style="margin-top:10px">${t("no_voice")} <span class="ko">${esc(q.audio)}</span><br><br>${t("no_ko_voice")}</div>` : ""}
       <p class="ko" style="font-size:clamp(20px,3vw,24px);font-weight:700;margin:14px 0 8px;color:var(--navy);line-height:1.4">${esc(q.ko)}</p>
       ${opts}
       ${reveal ? `<div class="note ${chosen === q.correct ? "ok" : "demo"}" style="margin-top:12px;font-size:15px"><b style="color:${chosen === q.correct ? "var(--teal)" : "var(--coral2)"}">${chosen === q.correct ? t("correct") + ` <span class="xpchip">+10 ${t("xp")}</span>` : t("wrong") + " " + t("answer_is") + " " + esc(q.opts[q.correct])}</b><br>${esc(tl(q, "ex"))}</div>` : ""}
@@ -644,13 +670,6 @@ bind.words = () => {
 
 // ------------------------------------------------------------ Переводчик
 const TR_EX = { ko: ["안전모를 쓰세요", "창고가 어디예요?", "잠깐 쉬어도 될까요?"], ru: ["Где находится склад?", "Можно мне отдохнуть?", "Я не понимаю, повторите, пожалуйста"], uz: ["Ish qachon tugaydi?", "Men tushunmadim", "Ombor qayerda?"] };
-function speakKo(text) {
-  try {
-    const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith("ko"));
-    const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.85; if (v) u.voice = v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch {}
-}
 async function translate() {
   S.tr ||= { from: "ko", to: S.lang, text: "", res: null, err: "", busy: false };
   try { S.trHist ||= JSON.parse(localStorage.getItem("eps-tr-hist") || "[]"); } catch { S.trHist ||= []; }
@@ -686,7 +705,8 @@ async function translate() {
       ${r.demoMiss ? `<p>${t("tr_miss")}</p>` : `<p class="trout ${toKo ? "ko" : ""}" style="color:#fff">${esc(r.translation)}</p>
       ${r.pronunciation ? `<p style="color:#C9D6EE"><b style="color:var(--coral)">${t("tr_pron")}:</b> ${esc(r.pronunciation)}</p>` : ""}
       ${r.note ? `<p class="small" style="color:#C9D6EE">${esc(r.note)}</p>` : ""}
-      <div class="row" style="gap:8px">${toKo || T0.from === "ko" ? `<button class="btn light" id="tr-say" style="min-height:42px">${icon("speaker", 18)} ${t("tr_listen")}</button>` : ""}<button class="btn ghost" id="tr-copy" style="min-height:42px;color:#fff;border-color:rgba(255,255,255,.45)">${icon("copy", 18)} ${t("tr_copy")}</button><span class="small" id="tr-msg" style="color:var(--coral)"></span></div>
+      <div class="row" style="gap:8px">${toKo || T0.from === "ko" ? `<button class="btn light" id="tr-say" style="min-height:42px">${icon("speaker", 18)} <span class="lbl">${t("tr_listen")}</span></button>` : ""}<button class="btn ghost" id="tr-copy" style="min-height:42px;color:#fff;border-color:rgba(255,255,255,.45)">${icon("copy", 18)} ${t("tr_copy")}</button><span class="small" id="tr-msg" style="color:var(--coral)"></span></div>
+      <div class="note" id="tr-voice" hidden style="background:rgba(255,255,255,.1);color:#fff">${t("no_ko_voice")}</div>
       ${S.api?.mode !== "demo" ? `<p class="small" style="color:#9DB0D3">${t("tr_ai")}</p>` : ""}`}
     </div>` : ""}
     ${S.trHist.length ? `<div class="card stack hist" style="gap:8px"><h3>${t("tr_hist")}</h3>${S.trHist.slice(0, 6).map((h, i) => `<button data-h="${i}"><span class="${h.from === "ko" ? "ko" : ""}">${esc(h.text)}</span><b class="${h.to === "ko" ? "ko" : ""}" style="color:var(--navy)">${esc(h.translation)}</b></button>`).join("")}</div>` : ""}
@@ -701,7 +721,7 @@ bind.translate = () => {
   $("#tr-swap").onclick = () => { sync(); [T0.from, T0.to] = [T0.to, T0.from]; if (T0.res?.translation) { T0.text = T0.res.translation; T0.res = null; } render(); };
   document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => { inp.value = b.dataset.ex; $("#trf").requestSubmit(); }));
   document.querySelectorAll("[data-h]").forEach((b) => (b.onclick = () => { const h = S.trHist[+b.dataset.h]; Object.assign(T0, { from: h.from, to: h.to, text: h.text, res: { translation: h.translation, pronunciation: h.pronunciation || "", note: h.note || "" }, err: "" }); render(); }));
-  $("#tr-say")?.addEventListener("click", () => speakKo(T0.to === "ko" ? T0.res.translation : T0.text));
+  $("#tr-say")?.addEventListener("click", () => sayKo(T0.to === "ko" ? T0.res.translation : T0.text, $("#tr-say"), $("#tr-voice")));
   $("#tr-copy")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(T0.res.translation); $("#tr-msg").textContent = t("tr_copied"); } catch {} });
   $("#trf").addEventListener("submit", async (e) => {
     e.preventDefault(); sync();
