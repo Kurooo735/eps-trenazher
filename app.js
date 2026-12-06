@@ -661,7 +661,7 @@ async function translate() {
   .trbox textarea:focus{border-color:var(--navy3);outline:none}
   .langs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
   .langs select{padding:8px 8px;font-size:15px;font-weight:600;color:var(--navy)}
-  @media (max-width:820px){.trbox .row.between{padding-right:60px}}
+  @media (max-width:1000px){.trbox .row.between{padding-right:60px}}
   .swap{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer}
   .swap:hover{border-color:var(--navy)}
   .trout{font-size:clamp(22px,4vw,30px);font-weight:700;color:var(--navy);line-height:1.35;overflow-wrap:anywhere}
