@@ -4,6 +4,9 @@
 import * as CFG from "./firebase-config.js";
 const { firebaseConfig, appCheckSiteKey, aiModel } = CFG;
 const aiFallbackModels = CFG.aiFallbackModels || ["gemini-3.5-flash-lite"];
+// Модели озвучки (Gemini TTS). Пробуем по порядку: названия у Google меняются, поэтому список можно поправить в firebase-config.js.
+const ttsModels = CFG.ttsModels || ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"];
+const ttsVoice = CFG.ttsVoice || "Kore";
 
 export const PRICES = { month: 99000, exam: 249000 }; // единственное место с ценами (совпадает с Excel)
 export const PLAN_DAYS = { month: 30, exam: 90 };
@@ -133,6 +136,33 @@ async function firebaseApi() {
           throw lastErr;
         },
       };
+    },
+    // ---- Озвучка на сервере Google (Gemini TTS): звук приходит готовым WAV, голос на устройстве не нужен
+    async ttsKo(text) {
+      const AI = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+      const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
+      let lastErr;
+      for (const m of ttsModels) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const model = AI.getGenerativeModel(ai, { model: m, generationConfig: {
+              responseModalities: [AI.ResponseModality?.AUDIO || "AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ttsVoice } }, languageCode: "ko-KR" } } }, { timeout: 60000 });
+            const r = await model.generateContent(String(text).slice(0, 300));
+            const parts = (r.response.inlineDataParts && r.response.inlineDataParts()) ||
+              (r.response.candidates?.[0]?.content?.parts || []).filter((p) => p.inlineData);
+            const p = parts?.[0]?.inlineData;
+            if (!p?.data) throw new Error("no audio in response");
+            const bytes = Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0));
+            return { bytes, mime: p.mimeType || "audio/wav", model: m };
+          } catch (e) {
+            lastErr = e; console.warn(`Озвучка (${m}), попытка ${attempt + 1}:`, e?.message || e);
+            if (/404|not found|not supported|invalid.*model|unknown model/i.test(String(e?.message))) break; // нет такой модели — пробуем следующую
+            await new Promise((res) => setTimeout(res, 1500));
+          }
+        }
+      }
+      throw lastErr;
     },
     // ---- Переводчик: один запрос, ответ в JSON, те же повторы и запасная модель
     async translate(text, from, to) {

@@ -46,7 +46,7 @@ const T = {
     tr_ph: "Введите слово или фразу…", tr_go: "Перевести", tr_swap: "Поменять языки", tr_pron: "Произношение", tr_copy: "Копировать", tr_copied: "Скопировано", tr_listen: "Озвучить",
     tr_hist: "Недавние переводы", tr_ex: "Примеры", tr_err: "Перевод сейчас недоступен. Попробуйте ещё раз через минуту.", tr_same: "Выберите разные языки.", tr_empty: "Введите текст для перевода.",
     tr_demo: "Демо-режим: переводятся только слова из словаря тренажёра (например: 안전모, каска, kaska).", tr_miss: "В демо-режиме этого слова нет. Полный перевод заработает после подключения Firebase AI Logic.",
-    tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", speaking: "Звучит…",
+    tr_ai: "Переводит ИИ (Gemini). Важные фразы проверяйте с преподавателем.", speaking: "Звучит…", loading_voice: "Загружаю голос…",
     no_ko_voice: "На устройстве не найден корейский голос. Как добавить: Windows — Параметры → Время и язык → Речь → Добавить голоса → Корейский; Android — Настройки → Синтез речи → Google → Установить голосовые данные → Корейский; iPhone — Настройки → Универсальный доступ → Устный контент → Голоса → Корейский. Затем перезапустите браузер. В Google Chrome на компьютере корейский голос обычно уже есть.", tr_wait: "Перевожу…",
     lvl: "Уровень", xp: "опыта", xp_to: "до уровня", streak: "дн. подряд", streak0: "Начните серию сегодня", road_t: "Дорога к 합격", road_p: "Тема пройдена, когда лучший результат — 80% и выше.",
     badges_t: "Достижения", b_first: "Первый шаг", b_first_d: "Пройти первый тест", b_five: "Пять тестов", b_five_d: "Пройти 5 тестов", b_sharp: "Снайпер", b_sharp_d: "Результат 80% и выше",
@@ -98,7 +98,7 @@ const T = {
     tr_ph: "So‘z yoki ibora kiriting…", tr_go: "Tarjima qilish", tr_swap: "Tillarni almashtirish", tr_pron: "Talaffuz", tr_copy: "Nusxalash", tr_copied: "Nusxalandi", tr_listen: "Tinglash",
     tr_hist: "Oxirgi tarjimalar", tr_ex: "Misollar", tr_err: "Tarjima hozir ishlamayapti. Bir daqiqadan keyin qayta urinib ko‘ring.", tr_same: "Turli tillarni tanlang.", tr_empty: "Tarjima uchun matn kiriting.",
     tr_demo: "Demo rejim: faqat trenajyor lug‘atidagi so‘zlar tarjima qilinadi (masalan: 안전모, каска, kaska).", tr_miss: "Demo rejimda bu so‘z yo‘q. To‘liq tarjima Firebase AI Logic ulangandan keyin ishlaydi.",
-    tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", speaking: "Eshitilmoqda…",
+    tr_ai: "Sun’iy intellekt (Gemini) tarjima qiladi. Muhim iboralarni o‘qituvchi bilan tekshiring.", speaking: "Eshitilmoqda…", loading_voice: "Ovoz yuklanmoqda…",
     no_ko_voice: "Qurilmada koreys ovozi topilmadi. Qo‘shish: Windows — Sozlamalar → Vaqt va til → Nutq → Ovoz qo‘shish → Koreys; Android — Sozlamalar → Nutq sintezi → Google → Ovoz ma’lumotlarini o‘rnatish → Koreys; iPhone — Sozlamalar → Universal kirish → Og‘zaki kontent → Ovozlar → Koreys. Keyin brauzerni qayta ishga tushiring. Kompyuterdagi Google Chrome’da koreys ovozi odatda bor.", tr_wait: "Tarjima qilinmoqda…",
     lvl: "Daraja", xp: "tajriba", xp_to: "keyingi daraja", streak: "kun ketma-ket", streak0: "Bugun seriyani boshlang", road_t: "합격 sari yo‘l", road_p: "Eng yaxshi natija 80% va undan yuqori bo‘lsa, mavzu o‘tilgan hisoblanadi.",
     badges_t: "Yutuqlar", b_first: "Birinchi qadam", b_first_d: "Birinchi testni topshirish", b_five: "Beshta test", b_five_d: "5 ta testni topshirish", b_sharp: "Mergan", b_sharp_d: "80% va undan yuqori natija",
@@ -506,24 +506,54 @@ function koVoices() {
     setTimeout(fin, 1500);
   });
 }
+// Озвучка: 1) голос Google с сервера (работает на любом устройстве), 2) если не вышло — голос устройства, 3) иначе подсказка.
+let AC = null;
+const ttsCache = new Map();
+function pcmToWav(pcm, rate = 24000) {
+  const h = new ArrayBuffer(44), v = new DataView(h), w = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length, true);
+  const out = new Uint8Array(44 + pcm.length); out.set(new Uint8Array(h), 0); out.set(pcm, 44); return out;
+}
+function playBytes(ctx, bytes, mime) {
+  const isWav = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46; // "RIFF"
+  const rate = Number((/rate=(\d+)/.exec(mime || "") || [])[1]) || 24000;
+  const wav = isWav ? bytes : pcmToWav(bytes, rate);
+  return ctx.decodeAudioData(wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength)).then((buf) => new Promise((res) => {
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.onended = res; src.start();
+  }));
+}
 async function sayKo(text, btn, noteEl) {
-  if (!("speechSynthesis" in window)) { if (noteEl) noteEl.hidden = false; return; }
-  const voices = await koVoices();
-  if (!voices.length) { if (noteEl) noteEl.hidden = false; return; }
-  const v = voices.find((x) => /google/i.test(x.name)) || voices.find((x) => x.localService) || voices[0];
-  const old = btn?.innerHTML;
-  speechSynthesis.cancel();
-  await new Promise((r) => setTimeout(r, 120)); // Chrome молчит, если говорить сразу после cancel()
-  // Chrome обрывает длинные фразы — читаем по предложениям
-  const parts = String(text).split(/(?<=[.!?。])\s+/).filter(Boolean);
-  parts.forEach((p, i) => {
-    const u = new SpeechSynthesisUtterance(p); u.voice = v; u.lang = v.lang || "ko-KR"; u.rate = 0.85;
-    if (i === 0 && btn) u.onstart = () => { btn.innerHTML = old.replace(/<span class="lbl">.*?<\/span>/, `<span class="lbl">${t("speaking")}</span>`); };
-    if (i === parts.length - 1 && btn) u.onend = u.onerror = () => { btn.innerHTML = old; };
-    if (noteEl) u.onerror = () => { noteEl.hidden = false; if (btn) btn.innerHTML = old; };
-    speechSynthesis.speak(u);
-  });
-  speechSynthesis.resume();
+  // AudioContext создаём сразу в обработчике нажатия — иначе iPhone не разрешит звук
+  try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch {}
+  const lbl = btn?.querySelector(".lbl"), old = lbl?.textContent;
+  const setL = (k) => { if (lbl) lbl.textContent = k ? t(k) : old; };
+  if (btn) btn.disabled = true;
+  try {
+    if (S.api?.ttsKo && AC) {
+      try {
+        setL("loading_voice");
+        let a = ttsCache.get(text);
+        if (!a) { a = await S.api.ttsKo(text); ttsCache.set(text, a); }
+        setL("speaking"); await playBytes(AC, a.bytes, a.mime); return;
+      } catch (e) { console.warn("Озвучка Google недоступна, пробую голос устройства:", e?.message || e); }
+    }
+    const voices = await koVoices();
+    if (!voices.length) { if (noteEl) noteEl.hidden = false; return; }
+    const v = voices.find((x) => /google/i.test(x.name)) || voices.find((x) => x.localService) || voices[0];
+    speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 120));
+    setL("speaking");
+    await new Promise((res) => {
+      const parts = String(text).split(/(?<=[.!?。])\s+/).filter(Boolean);
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p); u.voice = v; u.lang = v.lang || "ko-KR"; u.rate = 0.85;
+        if (i === parts.length - 1) u.onend = res;
+        u.onerror = () => { if (noteEl) noteEl.hidden = false; res(); };
+        speechSynthesis.speak(u);
+      });
+      speechSynthesis.resume(); setTimeout(res, 20000);
+    });
+  } finally { setL(""); if (btn) btn.disabled = false; }
 }
 function speak(text) { sayKo(text, $("#play"), $("#voice-note")); }
 async function quizView() {
