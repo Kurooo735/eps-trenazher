@@ -5,10 +5,11 @@
 
 export const SEED = {
   topics: [
-    { id: "t1", order: 1, section: "reading", free: true, title_ru: "Безопасность труда", title_uz: "Mehnat xavfsizligi" },
-    { id: "t2", order: 2, section: "reading", free: false, title_ru: "Инструменты и цех", title_uz: "Asboblar va sex" },
-    { id: "t3", order: 3, section: "reading", free: false, title_ru: "Общение на работе", title_uz: "Ishdagi muloqot" },
-    { id: "t4", order: 4, section: "listening", free: false, title_ru: "Аудирование: на заводе", title_uz: "Tinglash: zavodda" },
+    { id: "t1", order: 1, section: "reading", track: "factory", free: true, title_ru: "Безопасность труда", title_uz: "Mehnat xavfsizligi" },
+    { id: "t2", order: 2, section: "reading", track: "factory", free: false, title_ru: "Инструменты и цех", title_uz: "Asboblar va sex" },
+    { id: "t3", order: 3, section: "reading", track: "factory", free: false, title_ru: "Общение на работе", title_uz: "Ishdagi muloqot" },
+    { id: "t4", order: 4, section: "listening", track: "factory", free: false, title_ru: "Аудирование: на заводе", title_uz: "Tinglash: zavodda" },
+    { id: "t5", order: 5, section: "reading", track: "office", free: true, title_ru: "Офис (дополнительно)", title_uz: "Ofis (qo‘shimcha)" },
   ],
 
   questions: [
@@ -121,6 +122,32 @@ export const SEED = {
     { id: "q408", topic: "t4", free: false, audio: "월급은 매달 십 일에 받습니다.", ko: "잘 듣고 알맞은 것을 고르십시오. 월급은 언제 받습니까?", opts: ["매달 10일", "매달 1일", "매주 월요일", "매달 20일"], correct: 0,
       ex_ru: "매달 — каждый месяц, 십 일 — 10-е число.",
       ex_uz: "매달 — har oy, 십 일 — 10-sana." },
+
+    // ---- t5 Офис (дополнительно)
+    { id: "q501", topic: "t5", free: true, ko: "서류를 복사할 때 무엇을 사용합니까?", opts: ["복사기", "냉장고", "세탁기", "소화기"], correct: 0,
+      ex_ru: "서류 — документы. 복사기 — копировальный аппарат. 냉장고 — холодильник, 세탁기 — стиральная машина, 소화기 — огнетушитель.",
+      ex_uz: "서류 — hujjatlar. 복사기 — nusxa ko‘chirish apparati. 냉장고 — muzlatgich, 세탁기 — kir yuvish mashinasi, 소화기 — o‘t o‘chirgich." },
+    { id: "q502", topic: "t5", free: true, ko: "회사 사람들과 일을 의논하는 모임을 무엇이라고 합니까?", opts: ["회의", "휴가", "월급", "퇴근"], correct: 0,
+      ex_ru: "회의 — совещание. 휴가 — отпуск, 월급 — зарплата, 퇴근 — уход с работы.",
+      ex_uz: "회의 — yig‘ilish. 휴가 — ta’til, 월급 — oylik maosh, 퇴근 — ishdan chiqish." },
+    { id: "q503", topic: "t5", free: true, ko: "'퇴근'은 무슨 뜻입니까?", opts: ["일을 마치고 집에 갑니다", "회사에 갑니다", "점심을 먹습니다", "휴가를 갑니다"], correct: 0,
+      ex_ru: "퇴근 — уход с работы домой после работы. Противоположное слово — 출근 (приход на работу).",
+      ex_uz: "퇴근 — ishni tugatib uyga ketish. Teskarisi — 출근 (ishga kelish)." },
+    { id: "q504", topic: "t5", free: true, ko: "사무실에서 전화를 받을 때 처음에 뭐라고 말합니까?", opts: ["여보세요", "안녕히 가세요", "죄송합니다", "감사합니다"], correct: 0,
+      ex_ru: "여보세요 — «алло», так отвечают на звонок. 안녕히 가세요 — до свидания, 죄송합니다 — извините, 감사합니다 — спасибо.",
+      ex_uz: "여보세요 — «allo», telefonga shunday javob beriladi. 안녕히 가세요 — xayr, 죄송합니다 — uzr, 감사합니다 — rahmat." },
+    { id: "q505", topic: "t5", free: true, ko: "이메일을 보내려면 무엇이 필요합니까?", opts: ["컴퓨터", "망치", "장갑", "안전모"], correct: 0,
+      ex_ru: "이메일 — электронная почта. Для неё нужен 컴퓨터 (компьютер). 망치 — молоток, 장갑 — перчатки, 안전모 — каска.",
+      ex_uz: "이메일 — elektron pochta. Buning uchun 컴퓨터 (kompyuter) kerak. 망치 — bolg‘a, 장갑 — qo‘lqop, 안전모 — kaska." },
+    { id: "q506", topic: "t5", free: true, ko: "'출장'은 무슨 뜻입니까?", opts: ["일 때문에 다른 곳에 갑니다", "집에서 쉽니다", "점심을 먹습니다", "일을 시작합니다"], correct: 0,
+      ex_ru: "출장 — командировка: поездка в другое место по работе. 쉬다 — отдыхать, 시작하다 — начинать.",
+      ex_uz: "출장 — xizmat safari: ish uchun boshqa joyga borish. 쉬다 — dam olmoq, 시작하다 — boshlamoq." },
+    { id: "q507", topic: "t5", free: true, ko: "'보고서'는 무엇입니까?", opts: ["일의 내용을 쓴 문서", "사무실 열쇠", "점심 메뉴", "회사 건물"], correct: 0,
+      ex_ru: "보고서 — отчёт, документ, где описана работа. 열쇠 — ключ, 건물 — здание.",
+      ex_uz: "보고서 — hisobot, ish mazmuni yozilgan hujjat. 열쇠 — kalit, 건물 — bino." },
+    { id: "q508", topic: "t5", free: true, ko: "'월요일 아침 아홉 시까지 출근하세요.' 몇 시까지 회사에 와야 합니까?", opts: ["9시", "6시", "12시", "1시"], correct: 0,
+      ex_ru: "아침 아홉 시 — девять часов утра, 출근하다 — приходить на работу.",
+      ex_uz: "아침 아홉 시 — ertalab soat to‘qqiz, 출근하다 — ishga kelmoq." },
   ],
 
   words: [
@@ -154,5 +181,15 @@ export const SEED = {
     { id: "w308", topic: "t3", free: false, ko: "기숙사", ru: "общежитие", uz: "yotoqxona" },
     { id: "w309", topic: "t3", free: false, ko: "식당", ru: "столовая", uz: "oshxona" },
     { id: "w310", topic: "t3", free: false, ko: "휴게실", ru: "комната отдыха", uz: "dam olish xonasi" },
+    { id: "w401", topic: "t5", free: true, ko: "사무실", ru: "офис", uz: "ofis" },
+    { id: "w402", topic: "t5", free: true, ko: "회의", ru: "совещание", uz: "yig‘ilish" },
+    { id: "w403", topic: "t5", free: true, ko: "서류", ru: "документы", uz: "hujjatlar" },
+    { id: "w404", topic: "t5", free: true, ko: "보고서", ru: "отчёт", uz: "hisobot" },
+    { id: "w405", topic: "t5", free: true, ko: "복사기", ru: "копировальный аппарат", uz: "nusxa ko‘chirish apparati" },
+    { id: "w406", topic: "t5", free: true, ko: "컴퓨터", ru: "компьютер", uz: "kompyuter" },
+    { id: "w407", topic: "t5", free: true, ko: "이메일", ru: "электронная почта", uz: "elektron pochta" },
+    { id: "w408", topic: "t5", free: true, ko: "출장", ru: "командировка", uz: "xizmat safari" },
+    { id: "w409", topic: "t5", free: true, ko: "부장님", ru: "начальник отдела", uz: "bo‘lim boshlig‘i" },
+    { id: "w410", topic: "t5", free: true, ko: "동료", ru: "коллега", uz: "hamkasb" },
   ],
 };

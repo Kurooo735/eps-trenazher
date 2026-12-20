@@ -8,6 +8,7 @@ const T = {
   ru: {
     loading: "Загрузка…", demo: "Демо-режим: данные хранятся только в этом браузере. Чтобы включить настоящую базу, заполните firebase-config.js (см. инструкцию).",
     resetDemo: "Сбросить демо-данные",
+    track_t: "Куда вы едете работать?", track_f: "Завод", track_o: "Офис",
     nav_cab: "Кабинет", nav_topics: "Тесты", nav_exam: "Пробный экзамен", nav_exam_s: "Экзамен", nav_tr: "Переводчик", nav_tr_s: "Перевод", nav_words: "Словарь", nav_plans: "Тарифы", nav_profile: "Профиль", nav_admin: "Админ",
     hero_t: "Каждый день — шаг к 합격", hero_p: "Онлайн-тренажёр для подготовки к экзамену EPS-TOPIK: тесты в формате экзамена, объяснения на узбекском и русском, словарь производства и статистика прогресса.",
     start_free: "Начать бесплатно", have_acc: "У меня есть аккаунт",
@@ -60,6 +61,7 @@ const T = {
   uz: {
     loading: "Yuklanmoqda…", demo: "Demo rejim: ma’lumotlar faqat shu brauzerda saqlanadi. Haqiqiy bazani yoqish uchun firebase-config.js faylini to‘ldiring (yo‘riqnomaga qarang).",
     resetDemo: "Demo ma’lumotlarini tozalash",
+    track_t: "Qayerda ishlamoqchisiz?", track_f: "Zavod", track_o: "Ofis",
     nav_cab: "Kabinet", nav_topics: "Testlar", nav_exam: "Sinov imtihoni", nav_exam_s: "Imtihon", nav_tr: "Tarjimon", nav_tr_s: "Tarjima", nav_words: "Lug‘at", nav_plans: "Tariflar", nav_profile: "Profil", nav_admin: "Admin",
     hero_t: "Har kuni — 합격 sari bir qadam", hero_p: "EPS-TOPIK imtihoniga tayyorlanish uchun onlayn trenajyor: imtihon formatidagi testlar, o‘zbek va rus tillarida izohlar, ishlab chiqarish lug‘ati va natijalar statistikasi.",
     start_free: "Bepul boshlash", have_acc: "Menda akkaunt bor",
@@ -137,6 +139,7 @@ const IC = {
   t1: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19v3h-19zM10 7.2V11M14 7.2V11"/>',
   t2: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   t3: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
+  t5: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
   t4: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
@@ -154,7 +157,7 @@ const IC = {
   speaker: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
 };
 const icon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ""}</svg>`;
-const LOOK = { t1: { c: "#E07A5F", bg: "#FCEDE8", ch: "안" }, t2: { c: "#3A5A98", bg: "#EAEFF8", ch: "공" }, t3: { c: "#2A9D8F", bg: "#E6F4F1", ch: "말" }, t4: { c: "#1F3864", bg: "#E4E9F3", ch: "듣" } };
+const LOOK = { t1: { c: "#E07A5F", bg: "#FCEDE8", ch: "안" }, t2: { c: "#3A5A98", bg: "#EAEFF8", ch: "공" }, t3: { c: "#2A9D8F", bg: "#E6F4F1", ch: "말" }, t4: { c: "#1F3864", bg: "#E4E9F3", ch: "듣" }, t5: { c: "#6B7280", bg: "#EEF0F3", ch: "사" } };
 const look = (tp) => LOOK[tp?.id] || (tp?.section === "listening" ? LOOK.t4 : LOOK.t2);
 const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 // Игровые показатели считаются из уже сохранённых результатов — новых полей в базе не нужно.
@@ -197,7 +200,7 @@ const ROAD_CSS = `<style>
   .road li{grid-template-columns:auto 1fr auto;justify-items:start;text-align:left;align-items:center;gap:14px;font-size:15px}}
 </style>`;
 function road(st) {
-  const nodes = S.topics.map((tp) => {
+  const nodes = trackTopics().map((tp) => {
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
     return { label: tl(tp, "title"), ic: topicIcon(tp), state: best === null ? "" : best >= 80 ? "done" : "cur", pc: best };
   });
@@ -212,6 +215,13 @@ const ring = (pct, size = 64, color = "var(--teal)", label = "", track = "var(--
 };
 
 try { S.lang = localStorage.getItem("eps-lang") || "ru"; } catch {}
+S.track = "factory";
+try { S.track = localStorage.getItem("eps-track") === "office" ? "office" : "factory"; } catch {}
+const trackOf = (id) => S.topics.find((x) => x.id === id)?.track || (id === "t5" ? "office" : "factory");
+const trackTopics = () => S.topics.filter((tp) => trackOf(tp.id) === S.track);
+const trackSwitch = () => `<div class="trsw" role="group" aria-label="${esc(t("track_t"))}"><span class="muted small">${t("track_t")}</span><div class="seg">${[["factory", "track_f"], ["office", "track_o"]].map(([k, l]) => `<button type="button" data-track="${k}" aria-pressed="${S.track === k}">${t(l)}</button>`).join("")}</div></div>
+<style>.trsw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.trsw .seg{display:inline-flex;background:var(--sand2);border-radius:999px;padding:4px}.trsw .seg button{border:0;background:transparent;font:700 15px Inter,sans-serif;color:var(--navy);padding:9px 20px;border-radius:999px;cursor:pointer;min-height:40px}.trsw .seg button[aria-pressed=true]{background:var(--navy);color:#fff}</style>`;
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-track]"); if (!b || b.dataset.track === S.track) return; S.track = b.dataset.track; try { localStorage.setItem("eps-track", S.track); } catch {} render(); });
 
 // ------------------------------------------------------------ навигация
 const VIEWS = { home, auth, cabinet, topics, exam, words, translate, plans, profile, admin };
@@ -422,7 +432,7 @@ async function cabinet() {
         ${dnum !== null ? `<div class="chip2" style="background:var(--coral)"><span style="color:#fff">${icon("cal", 26)}</span><b>D-${dnum}</b><span style="color:#fff">${t("days_left")}</span></div>` : `<a class="chip2" href="#profile" style="text-decoration:none;color:#fff"><span style="color:#fff">${icon("cal", 26)}</span><b style="font-size:18px">D-?</b><span>${t("exam_date")}</span></a>`}
       </div>
     </div>
-    <div class="card stack" style="gap:16px"><div class="row between"><h3 class="ko-mix">${t("road_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</h3><span class="small muted">${t("road_p")}</span></div>${road(st)}</div>
+    ${trackSwitch()}<div class="card stack" style="gap:16px"><div class="row between"><h3 class="ko-mix">${t("road_t").replace("합격", '<span class="ko" style="color:var(--coral)">합격</span>')}</h3><span class="small muted">${t("road_p")}</span></div>${road(st)}</div>
     <div class="grid2">
       <div class="card" style="display:grid;gap:14px;background:linear-gradient(135deg,#fff 55%,var(--coralbg))">
         <div class="row" style="gap:14px"><span class="ic coral">${icon("bolt", 24)}</span><div><span class="kicker">${t("daily_t")}</span><p class="mont" style="font-weight:700;font-size:20px;color:var(--navy)">${DAILY} ${t("daily_p")}</p></div></div>
@@ -462,7 +472,7 @@ async function topics() {
   .tcard .body{padding:18px;display:grid;gap:12px;flex:1}
   .tcard.off .band{filter:grayscale(.6) opacity(.75)}
   </style>
-  <section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div><div class="grid2">${S.topics.map((tp) => {
+  <section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div>${trackSwitch()}<div class="grid2">${trackTopics().map((tp) => {
     const n = all.filter((q) => q.topic === tp.id).length; const open = n > 0;
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
     const L = look(tp);
@@ -678,7 +688,7 @@ async function words() {
   const w = queue[0];
   S.word = w;
   return `<section style="max-width:520px;margin:0 auto" class="stack">
-    <div><span class="kicker">${t("nav_words")}</span><h1 style="font-size:clamp(28px,4vw,36px)">${t("words_t")}</h1></div>
+    <div><span class="kicker">${t("nav_words")}</span><h1 style="font-size:clamp(28px,4vw,36px)">${t("words_t")}</h1></div>${trackSwitch()}
     <div><div class="row between" style="margin-bottom:6px"><span class="muted small">${t("known_n")}</span><b>${known} / ${list.length}</b></div><div class="bar"><i style="width:${list.length ? (known / list.length) * 100 : 0}%"></i></div></div>
     ${w ? `<div class="card navy" style="text-align:center;padding:48px 22px 30px;position:relative;overflow:hidden;min-height:280px;display:grid;align-content:center;gap:6px">
       <span style="position:absolute;left:18px;top:16px" class="tag" >${icon(topicIcon(S.topics.find((x) => x.id === w.topic) || {}), 14)} ${esc(tl(S.topics.find((x) => x.id === w.topic) || {}, "title") || "")}</span>
@@ -898,6 +908,9 @@ async function refreshUser() {
   try { S.api = await createApi(); }
   catch (e) { app.innerHTML = `<p class="note demo">Не удалось подключиться к Firebase. Проверьте firebase-config.js.</p>`; console.error(e); return; }
   S.topics = await S.api.listTopics().catch(() => []);
+  { const lq = S.api.listQuestions.bind(S.api), lw = S.api.listWords.bind(S.api);
+    S.api.listQuestions = async (o) => (await lq(o)).filter((q) => trackOf(q.topic) === S.track);
+    S.api.listWords = async (o) => (await lw(o)).filter((w) => trackOf(w.topic) === S.track); }
   S.api.onAuth(async (u) => {
     S.user = u;
     if (u) { await refreshUser(); if (S.profile?.lang && S.profile.lang !== S.lang) setLang(S.profile.lang, false); S.topics = await S.api.listTopics().catch(() => []); }
