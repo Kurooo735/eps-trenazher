@@ -1,6 +1,7 @@
 // EPS-Тренажёр — логика интерфейса. Экраны Э1–Э12 из PRD.
 import { createApi, normalizePhone, PRICES, TR_MAX } from "./data.js";
 import { SEED } from "./seed.js";
+import { GRAMMAR } from "./grammar.js";
 import { mountAssistant, runAssistantTests } from "./assistant.js";
 
 // ------------------------------------------------------------ тексты (ru / uz)
@@ -8,6 +9,7 @@ const T = {
   ru: {
     loading: "Загрузка…", demo: "Демо-режим: данные хранятся только в этом браузере. Чтобы включить настоящую базу, заполните firebase-config.js (см. инструкцию).",
     resetDemo: "Сбросить демо-данные",
+    gram_k: "Корейский язык", gram_t: "Грамматика", gram_p: "Уровни 1A и 1B: правило, примеры и мини-тест из 3 вопросов", gram_rule: "Правило", gram_ex: "Примеры", gram_test: "Мини-тест · 3 вопроса", gram_back: "Все темы", gram_best: "лучший результат", gram_link: "Грамматика: уровни 1A–1B", gram_note: "Авторские объяснения, не копия учебника.",
     track_t: "Куда вы едете работать?", track_f: "Завод", track_o: "Офис",
     nav_cab: "Кабинет", nav_topics: "Тесты", nav_exam: "Пробный экзамен", nav_exam_s: "Экзамен", nav_tr: "Переводчик", nav_tr_s: "Перевод", nav_words: "Словарь", nav_plans: "Тарифы", nav_profile: "Профиль", nav_admin: "Админ",
     hero_t: "Каждый день — шаг к 합격", hero_p: "Онлайн-тренажёр для подготовки к экзамену EPS-TOPIK: тесты в формате экзамена, объяснения на узбекском и русском, словарь производства и статистика прогресса.",
@@ -61,6 +63,7 @@ const T = {
   uz: {
     loading: "Yuklanmoqda…", demo: "Demo rejim: ma’lumotlar faqat shu brauzerda saqlanadi. Haqiqiy bazani yoqish uchun firebase-config.js faylini to‘ldiring (yo‘riqnomaga qarang).",
     resetDemo: "Demo ma’lumotlarini tozalash",
+    gram_k: "Koreys tili", gram_t: "Grammatika", gram_p: "1A va 1B darajalar: qoida, misollar va 3 savollik mini-test", gram_rule: "Qoida", gram_ex: "Misollar", gram_test: "Mini-test · 3 savol", gram_back: "Barcha mavzular", gram_best: "eng yaxshi natija", gram_link: "Grammatika: 1A–1B darajalar", gram_note: "Muallifning tushuntirishlari, darslikdan ko‘chirma emas.",
     track_t: "Qayerda ishlamoqchisiz?", track_f: "Zavod", track_o: "Ofis",
     nav_cab: "Kabinet", nav_topics: "Testlar", nav_exam: "Sinov imtihoni", nav_exam_s: "Imtihon", nav_tr: "Tarjimon", nav_tr_s: "Tarjima", nav_words: "Lug‘at", nav_plans: "Tariflar", nav_profile: "Profil", nav_admin: "Admin",
     hero_t: "Har kuni — 합격 sari bir qadam", hero_p: "EPS-TOPIK imtihoniga tayyorlanish uchun onlayn trenajyor: imtihon formatidagi testlar, o‘zbek va rus tillarida izohlar, ishlab chiqarish lug‘ati va natijalar statistikasi.",
@@ -224,7 +227,28 @@ const trackSwitch = () => `<div class="trsw" role="group" aria-label="${esc(t("t
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-track]"); if (!b || b.dataset.track === S.track) return; S.track = b.dataset.track; try { localStorage.setItem("eps-track", S.track); } catch {} render(); });
 
 // ------------------------------------------------------------ навигация
-const VIEWS = { home, auth, cabinet, topics, exam, words, translate, plans, profile, admin };
+const gname = (g) => g[S.lang] || g.ru;
+async function grammar() {
+  const st = await stats();
+  const g = GRAMMAR.find((x) => x.id === S.gramId);
+  const best = (id) => { const v = st.att.filter((a) => a.type === "grammar" && a.topic === "g:" + id).map((a) => a.percent); return v.length ? Math.max(...v) : null; };
+  const css = `<style>.gcard{background:#fff;border:0;border-radius:20px;box-shadow:var(--sh);padding:18px;text-align:left;display:grid;gap:6px;cursor:pointer;font:inherit;color:var(--ink);min-height:104px}.gcard:hover{transform:translateY(-3px)}.gcard .f{font:800 22px "Noto Sans KR",sans-serif;color:var(--navy)}.gex{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:var(--sh);display:grid;gap:2px}.gex .k{font:700 20px "Noto Sans KR",sans-serif;color:var(--navy)}</style>`;
+  if (g) {
+    const b = best(g.id);
+    return `${css}<section class="stack" style="max-width:720px;margin:0 auto">
+      <button class="btn ghost" data-gback type="button" style="justify-self:start"><span style="display:inline-flex;transform:scaleX(-1)">${icon("arrow", 16)}</span> ${t("gram_back")}</button>
+      <div><span class="kicker">${g.level}</span><h1 class="ko" style="font-size:clamp(30px,6vw,44px)">${esc(g.form)}</h1><p class="muted">${esc(gname(g))}</p></div>
+      <div class="card stack"><h3>${t("gram_rule")}</h3><p>${esc(S.lang === "uz" ? g.rule_uz : g.rule_ru)}</p></div>
+      <div class="stack"><h3>${t("gram_ex")}</h3>${g.examples.map((e) => `<div class="gex"><span class="k">${esc(e.ko)}</span><span>${esc(e[S.lang] || e.ru)}</span></div>`).join("")}</div>
+      <button class="btn coral block" data-gtest type="button">${icon("play", 16)} ${t("gram_test")}</button>
+      ${b !== null ? `<p class="small muted">${t("gram_best")}: ${b}%</p>` : ""}
+      <p class="small muted">${t("gram_note")}</p></section>`;
+  }
+  return `${css}<section class="stack"><div><span class="kicker">${t("gram_k")}</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("gram_t")}</h1><p class="muted">${t("gram_p")}</p></div>
+    ${["1A", "1B"].map((L) => `<h2 style="font-size:22px">${L}</h2><div class="grid2">${GRAMMAR.filter((x) => x.level === L).map((x) => { const b = best(x.id); return `<button class="gcard" data-gram="${x.id}" type="button"><span class="f">${esc(x.form)}</span><span>${esc(gname(x))}</span><span class="small muted">${b === null ? "" : t("gram_best") + ": " + b + "%"}</span></button>`; }).join("")}</div>`).join("")}
+    <p class="small muted">${t("gram_note")}</p></section>`;
+}
+const VIEWS = { home, auth, cabinet, topics, exam, words, translate, plans, profile, admin, grammar };
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else render(); }
 window.addEventListener("hashchange", render);
 
@@ -472,7 +496,7 @@ async function topics() {
   .tcard .body{padding:18px;display:grid;gap:12px;flex:1}
   .tcard.off .band{filter:grayscale(.6) opacity(.75)}
   </style>
-  <section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div>${trackSwitch()}<div class="grid2">${trackTopics().map((tp) => {
+  <section class="stack"><div><span class="kicker">EPS-TOPIK</span><h1 style="font-size:clamp(28px,4vw,38px)">${t("topics_t")}</h1></div><a class="btn ghost" href="#grammar" style="justify-self:start">${icon("words", 18)} ${t("gram_link")}</a>${trackSwitch()}<div class="grid2">${trackTopics().map((tp) => {
     const n = all.filter((q) => q.topic === tp.id).length; const open = n > 0;
     const v = st.byTopic[tp.id]; const best = v ? Math.max(...v) : null;
     const L = look(tp);
@@ -488,6 +512,11 @@ async function topics() {
     </div>`; }).join("")}</div></section>`;
 }
 
+bind.grammar = () => {
+  document.querySelectorAll("[data-gram]").forEach((b) => (b.onclick = () => { S.gramId = b.dataset.gram; render(); window.scrollTo(0, 0); }));
+  $("[data-gback]")?.addEventListener("click", () => { S.gramId = null; render(); });
+  $("[data-gtest]")?.addEventListener("click", () => { const g = GRAMMAR.find((x) => x.id === S.gramId); startQuiz({ type: "grammar", topic: "g:" + g.id, qs: g.quiz.map((q) => ({ ...q, topic: "g:" + g.id })), title: g.form }); });
+};
 bind.topics = () => {
   document.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = async () => {
     const tp = S.topics.find((x) => x.id === b.dataset.topic);
